@@ -1,0 +1,63 @@
+// positions are measured from the pole; label is relative to its figure
+export const skyPlates = {
+  phone: {
+    width: 390,
+    height: 1290,
+    pole: 610,
+    ring: 171,
+    figures: {
+      envelope: { at: [-72, -492], scale: 0.76, tilt: -12, label: [-76, 66] },
+      plane: { at: [82, -352], scale: 0.68, tilt: -4, label: [26, 66] },
+      quill: { at: [-88, -214], scale: 0.76, tilt: 4, label: [56, 34] },
+      hi: { at: [26, 44], scale: 0.74, tilt: -4 },
+      camera: { at: [84, 176], scale: 0.72, tilt: 8, label: [-76, 74] },
+      cat: { at: [-88, 318], scale: 0.78, tilt: -4, label: [-62, 116] },
+      bridge: { at: [4, 540], scale: 0.86, tilt: -2, label: [-168, 66] },
+    },
+  },
+  small: {
+    width: 1280,
+    height: 900,
+    pole: 448,
+    ring: 448,
+    figures: {
+      envelope: { at: [-450, -256], scale: 0.94, tilt: -13, label: [-50, 84] },
+      quill: { at: [150, -262], scale: 0.92, tilt: 6, label: [66, 62] },
+      plane: { at: [448, -224], scale: 0.92, tilt: -5, label: [28, 98] },
+      cat: { at: [-402, 172], scale: 0.98, tilt: -5, label: [-46, 142] },
+      bridge: { at: [48, 292], scale: 0.92, tilt: -2.5, label: [-218, 58] },
+      camera: { at: [458, 188], scale: 0.92, tilt: 9, label: [-100, 92] },
+      hi: { at: [82, 62], scale: 0.9, tilt: -4 },
+    },
+  },
+  medium: {
+    width: 1440,
+    height: 940,
+    pole: 468,
+    ring: 448,
+    figures: {
+      envelope: { at: [-500, -262], scale: 1, tilt: -13, label: [-52, 88] },
+      quill: { at: [170, -272], scale: 0.98, tilt: 6, label: [72, 66] },
+      plane: { at: [505, -232], scale: 1, tilt: -5, label: [30, 104] },
+      cat: { at: [-438, 178], scale: 1.04, tilt: -5, label: [-48, 150] },
+      bridge: { at: [60, 304], scale: 0.98, tilt: -2.5, label: [-232, 60] },
+      camera: { at: [512, 196], scale: 0.98, tilt: 9, label: [-106, 98] },
+      hi: { at: [86, 66], scale: 0.95, tilt: -4 },
+    },
+  },
+  large: {
+    width: 1920,
+    height: 1040,
+    pole: 520,
+    ring: 448,
+    figures: {
+      envelope: { at: [-655, -260], scale: 1.18, tilt: -13, label: [-62, 104] },
+      quill: { at: [205, -300], scale: 1.1, tilt: 6, label: [78, 74] },
+      plane: { at: [660, -255], scale: 1.2, tilt: -5, label: [34, 118] },
+      cat: { at: [-560, 200], scale: 1.18, tilt: -5, label: [-54, 170] },
+      bridge: { at: [70, 330], scale: 1.12, tilt: -2.5, label: [-246, 72] },
+      camera: { at: [650, 215], scale: 1.12, tilt: 9, label: [-122, 112] },
+      hi: { at: [92, 72], scale: 1.05, tilt: -4 },
+    },
+  },
+};
