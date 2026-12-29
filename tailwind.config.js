@@ -3,6 +3,12 @@ module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      colors: {
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        card: "rgb(var(--card) / <alpha-value>)",
+        "card-ink": "rgb(var(--card-ink) / <alpha-value>)",
+      },
       backgroundImage: {
         "hero-img":
           "url('https://www.igsas.com.tr/uploads/banners/banner_igsas_ure-2.jpg?version=07012025080818')",
