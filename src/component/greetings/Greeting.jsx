@@ -9,7 +9,7 @@ const Switch = ({ checked, setChecked }) => {
       <label
         htmlFor="checkbox"
         className={`
-          h-8 px-1  flex items-center border border-transparent shadow-[inset_0px_0px_12px_rgba(0,0,0,0.25)] rounded-full w-[72px] relative cursor-pointer transition duration-200
+          h-8 px-1  flex items-center border border-transparent shadow-[inset_0px_0px_12px_rgba(0,0,0,0.25)] rounded-full w-[72px] relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-yellow-400 cursor-pointer transition duration-200
           ${checked ? "bg-white/40" : "bg-slate-700/30 border-slate-500"}
         `}
       >
@@ -36,7 +36,8 @@ const Switch = ({ checked, setChecked }) => {
           type="checkbox"
           checked={checked}
           onChange={(e) => setChecked(e.target.checked)}
-          className="hidden"
+          className="sr-only"
+          aria-label="Dark mode"
           id="checkbox"
         />
       </label>
@@ -44,49 +45,39 @@ const Switch = ({ checked, setChecked }) => {
   );
 };
 
+const greetings = [
+  "Hello 👋",
+  "Halo 👋",
+  "Hola 👋",
+  "Ciao 👋",
+  "Olá 👋",
+  "Hoi 👋",
+];
+
 export default function Greeting() {
-  const greetings = [
-    "Hello 👋",
-    "Halo 👋",
-    "Hola 👋",
-    "Ciao 👋",
-    "Olá 👋",
-    "Hoi 👋",
-  ];
   const greetingsRef = useRef(null);
   const textRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [, setNextIndex] = useState(1);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     const tl = gsap.timeline({
       repeat: -1,
-      onRepeat: () => {
-        setCurrentIndex((prevIndex) =>
-          prevIndex === greetings.length - 1 ? 0 : prevIndex + 1
-        );
-        setNextIndex((prevIndex) =>
-          prevIndex === greetings.length - 1 ? 0 : prevIndex + 1
-        );
-      },
+      onRepeat: () => setCurrentIndex((prev) => (prev + 1) % greetings.length),
     });
 
     tl.fromTo(
       greetingsRef.current,
       { y: 50 },
-      {
-        y: 0,
-        duration: 1,
-        ease: "power2.inOut",
-      }
+      { y: 0, duration: 1, ease: "power2.inOut" }
     ).to(greetingsRef.current, {
       y: -50,
       duration: 1,
       delay: 1.5,
       ease: "power2.inOut",
     });
-  }, [currentIndex, greetings.length]);
+
+    return () => tl.kill();
+  }, []);
 
   const { isDark, toggleTheme } = useContext(ThemeContext);
 

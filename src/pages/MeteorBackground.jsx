@@ -1,315 +1,157 @@
-import React, { useRef, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const MeteorBackground = ({ children }) => {
+const CONTENT_WIDTH = 896;
+const SPEED = 0.45;
+
+const vertexShader = `
+  void main() {
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const fragmentShader = `
+  precision highp float;
+
+  uniform float uTime;
+  uniform vec2 uResolution;
+  uniform float uColumn;
+
+  const float TAU = 6.28318530718;
+
+  float hash(float n) {
+    return fract(sin(n * 127.1) * 43758.5453);
+  }
+
+  float grain(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  // x: soft body, y: hot core
+  vec2 streaks(vec2 p, float cells, float seed) {
+    float radius = max(length(p), 0.08);
+    float a = (atan(p.y, p.x) / TAU + 0.5) * cells;
+    float id = floor(a) + seed;
+
+    // 1/radius gives the perspective, time pushes it outward
+    float depth = 0.62 / radius * (0.7 + 0.6 * hash(id + 9.2));
+    float phase = depth + uTime * (0.7 + 0.6 * hash(id + 4.4)) + hash(id + 5.1) * 7.0;
+    float along = fract(phase);
+    float rnd = hash(id * 1.7 + floor(phase) * 13.3);
+    if (rnd < 0.45) return vec2(0.0);
+
+    float len = mix(0.35, 0.95, hash(id + 2.6));
+    float tail = clamp(along / len, 0.0, 1.0);
+    float body = smoothstep(0.0, 0.07, along) * pow(1.0 - tail, 0.8);
+
+    float offset = 0.5 + (hash(id + 3.7) - 0.5) * 0.3;
+    float across = abs(fract(a) - offset);
+    float width = mix(0.05, 0.17, rnd * rnd * rnd) * (1.0 - 0.8 * tail);
+    float soft = exp(-pow(across / width, 2.0)) * (1.0 - smoothstep(0.26, 0.35, across));
+    float hot = exp(-pow(across / (width * 0.5), 2.0)) * (1.0 - tail);
+
+    return vec2(soft, hot) * body * mix(0.2, 1.0, pow(hash(id + 8.8), 2.0));
+  }
+
+  vec2 field(vec2 p) {
+    return streaks(p, 128.0, 0.0) + streaks(p, 76.0, 300.0) * 0.8;
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uResolution * 2.0 - 1.0;
+    vec2 p = uv * vec2(uResolution.x / uResolution.y, 1.0);
+
+    // lens split: red trails inside, blue leads outside
+    vec2 r = field(p * 1.02 + vec2(0.0, 0.0035));
+    vec2 g = field(p);
+    vec2 b = field(p * 0.976 - vec2(0.0, 0.0035));
+
+    vec3 color = vec3(
+      r.x * 0.62 + r.y * 0.62,
+      g.x * 0.22 + g.y * 1.05,
+      b.x * 1.05 + b.y * 0.60
+    );
+
+    float edge = smoothstep(0.05, 0.75, length(uv));
+    // keep the text column calm
+    float column = mix(0.55, 1.0, smoothstep(uColumn * 0.9, uColumn * 1.25, abs(uv.x)));
+    color *= edge * column * 0.68;
+
+    color += (grain(gl_FragCoord.xy + fract(uTime * 37.0) * 91.0) - 0.5) * 0.05;
+    gl_FragColor = vec4(max(color + vec3(0.072, 0.070, 0.078), 0.0), 1.0);
+  }
+`;
+
+const MeteorBackground = () => {
   const containerRef = useRef(null);
-  const rendererRef = useRef(null);
-  const sceneRef = useRef(null);
-  const cameraRef = useRef(null);
-  const materialRef = useRef(null);
-  const animationIdRef = useRef(null);
 
-  // Helper to update the dead‐zone uniform on resize
-  const updateDeadZoneUniform = () => {
-    if (!rendererRef.current || !materialRef.current) return;
-    const cw = rendererRef.current.domElement.clientWidth;
-    const ch = rendererRef.current.domElement.clientHeight;
-    if (cw === 0 || ch === 0) return;
-    const dzX = 40 / cw;
-    const dzY = 40 / ch;
-    const deadZoneNDC = Math.max(dzX, dzY, 0.001);
-    materialRef.current.uniforms.uDeadZone.value = deadZoneNDC;
-  };
+  useEffect(() => {
+    const container = containerRef.current;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-  // Regenerate (or generate) the meteor cloud geometry + material
-  const regenerateCloud = () => {
-    const scene = sceneRef.current;
-    const oldMesh = scene.getObjectByName("meteorPoints");
-    if (oldMesh) {
-      scene.remove(oldMesh);
-      oldMesh.geometry.dispose();
-      oldMesh.material.dispose();
-    }
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    container.appendChild(renderer.domElement);
 
-    const NUM_METEORS = 2600;
-    const Zspawn = -1000;
-    const fovRad = cameraRef.current.fov * (Math.PI / 180);
-    const halfHeight = Math.tan(fovRad / 2) * Math.abs(Zspawn);
-    const halfWidth = halfHeight * (window.innerWidth / window.innerHeight);
-    const worldWidth = halfWidth * 2;
-    const worldHeight = halfHeight * 2;
-    const marginPx = 20;
-    const worldMarginX = (worldWidth / window.innerWidth) * marginPx;
-    const worldMarginY = (worldHeight / window.innerHeight) * marginPx;
-
-    // Allocate buffers
-    const positions = new Float32Array(NUM_METEORS * 3);
-    const velocities = new Float32Array(NUM_METEORS);
-    const sizes = new Float32Array(NUM_METEORS);
-    const zOffsets = new Float32Array(NUM_METEORS);
-
-    for (let i = 0; i < NUM_METEORS; i++) {
-      const minX = -halfWidth + worldMarginX;
-      const maxX = +halfWidth - worldMarginX;
-      const minY = -halfHeight + worldMarginY;
-      const maxY = +halfHeight - worldMarginY;
-
-      const x = THREE.MathUtils.lerp(minX, maxX, Math.random());
-      const y = THREE.MathUtils.lerp(minY, maxY, Math.random());
-      const z = Zspawn;
-
-      positions[3 * i + 0] = x;
-      positions[3 * i + 1] = y;
-      positions[3 * i + 2] = z;
-
-      velocities[i] = 0.1 + Math.random() * 2.4;
-      zOffsets[i] = Math.random() * 50;
-      sizes[i] = 2 + Math.random() * 2.0;
-    }
-
-    // Build BufferGeometry
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("velocity", new THREE.BufferAttribute(velocities, 1));
-    geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
-    geometry.setAttribute("offsetZ", new THREE.BufferAttribute(zOffsets, 1));
-
-    // Vertex shader (unchanged logic)
-    const vertexShader = `
-      attribute float velocity;
-      attribute float size;
-      attribute float offsetZ;
-
-      uniform float uTime;
-      uniform float uStretch;
-      uniform float uDeadZone;
-      uniform vec2  uResolution;
-
-      varying float vZ;
-      varying float vAngle;
-      varying float vDepthNorm;
-
-      void main() {
-        float initZ = position.z + 1000.0 + offsetZ;
-        float traveled = initZ + velocity * uTime;
-        float looped = mod(traveled, 950.0);
-        float zNew = looped - 1000.0;
-        vec3 pos = vec3(position.x, position.y, zNew);
-        vZ = -zNew;
-
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        vec4 clip = projectionMatrix * mvPosition;
-        vec2 ndc = clip.xy / clip.w;
-
-        vAngle = atan(ndc.y, ndc.x);
-        vDepthNorm = clamp((zNew + 1000.0) / 950.0, 0.0, 1.0);
-
-        float baseLen = size * velocity;
-        float minL = baseLen * 0.001;
-        float maxL = baseLen * uStretch;
-        float length = mix(minL, maxL, vDepthNorm);
-
-        float halfPixel = length * 0.5;
-        float halfSizeNDC_x = halfPixel / uResolution.x;
-        float halfSizeNDC_y = halfPixel / uResolution.y;
-
-        if (abs(ndc.x) < (uDeadZone + halfSizeNDC_x) &&
-            abs(ndc.y) < (uDeadZone + halfSizeNDC_y)) {
-          gl_PointSize = 0.0;
-          gl_Position = clip;
-          return;
-        }
-
-        gl_PointSize = length;
-        gl_Position = clip;
-      }
-    `;
-
-    const fragmentShader = `
-      uniform float uCore;
-      uniform float uFade;
-      varying float vZ;
-      varying float vAngle;
-      varying float vDepthNorm;
-
-      float channelFade(float rcx) {
-        float coreStart = uFade;
-        float coreEnd = uFade + uCore;
-        float alphaCore = step(coreStart, rcx) * step(rcx, coreEnd);
-        float fadeIn = smoothstep(0.0, coreStart, rcx);
-        float fadeOut = 1.0 - smoothstep(coreEnd, 1.0, rcx);
-        return max(alphaCore, min(fadeIn, fadeOut));
-      }
-
-      void main() {
-        vec2 coord = gl_PointCoord - 0.5;
-        float s = sin(vAngle);
-        float c = cos(vAngle);
-        vec2 r = vec2(
-          coord.x * c - coord.y * s,
-          coord.x * s + coord.y * c
-        );
-        vec2 rc = r + 0.5;
-
-        float widthDynamic = mix(0.0000001, 0.01, vDepthNorm);
-        if (abs(rc.y - 0.5) > widthDynamic) discard;
-
-        // 1) Fade berdasarkan jarak (semakin jauh → lebih transparan)
-        float alphaDist = 0.4 - smoothstep(300.0, 1000.0, vZ);
-
-        // 2) Tint RGB: ambil channelFade dengan offset
-        float aR = channelFade(rc.x - 0.1);
-        float aG = channelFade(rc.x + 0.1);
-        float aB = channelFade(rc.x + 0.3);
-
-        // 3) Gabungkan dengan fade jauh (sesuai snippet pertama, tanpa yellow)
-        aR *= alphaDist - 0.1;
-        aG *= alphaDist + 0.2;
-        aB *= alphaDist + 0.3;
-        float finalAlpha = max(max(aR, aG), aB);
-
-        // 4) OPACITY BOOST di 30% akhir (vDepthNorm > 0.7)
-        float boost = clamp((vDepthNorm - 0.7) / 0.3, 0.0, 1.0);
-        finalAlpha = finalAlpha + boost * (1.0 - finalAlpha);
-
-        if (finalAlpha <= 0.0) discard;
-        gl_FragColor = vec4(aR, aG, aB, finalAlpha);
-
-      }
-    `;
-
-    // Build ShaderMaterial and add to scene
-    const shaderMat = new THREE.ShaderMaterial({
+    const scene = new THREE.Scene();
+    const camera = new THREE.Camera();
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
       uniforms: {
-        uTime: { value: 1.0 },
-        uCore: { value: 0.35 },
-        uFade: { value: 0.45 },
-        uStretch: { value: 190.0 },
-        uDeadZone: { value: 0.0 },
-        uResolution: {
-          value: new THREE.Vector2(window.innerWidth, window.innerHeight),
-        },
+        uTime: { value: 10 },
+        uResolution: { value: new THREE.Vector2() },
+        uColumn: { value: 1 },
       },
       vertexShader,
       fragmentShader,
-      transparent: true,
       depthTest: false,
-      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    materialRef.current = shaderMat;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
 
-    const pointsMesh = new THREE.Points(geometry, shaderMat);
-    pointsMesh.name = "meteorPoints";
-    scene.add(pointsMesh);
+    const render = () => renderer.render(scene, camera);
 
-    // Update dead‐zone uniform once at creation
-    updateDeadZoneUniform();
-  };
-
-  // Main setup: run once on mount
-  useEffect(() => {
-    // Capture the container element once
-    const container = containerRef.current;
-    // 1) Scene + Camera + Renderer
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const scene = new THREE.Scene();
-    sceneRef.current = scene;
-
-    const camera = new THREE.PerspectiveCamera(60, width / height, 1, 2000);
-    camera.position.set(0, 0, 0);
-    camera.rotation.order = "YXZ";
-    cameraRef.current = camera;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setSize(width, height);
-    renderer.domElement.style.position = "fixed";
-    renderer.domElement.style.top = "0";
-    renderer.domElement.style.left = "0";
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
-    renderer.domElement.style.zIndex = "-1"; // behind everything
-    containerRef.current.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
-
-    // 2) Create the meteor cloud
-    regenerateCloud();
-
-    // 3) Track mouse for slight camera tilt
-    let mouseX = 0,
-      mouseY = 0;
-    const onMouseMove = (e) => {
-      mouseX = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
-      mouseY = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+    const resize = () => {
+      const { clientWidth, clientHeight } = container;
+      renderer.setSize(clientWidth, clientHeight);
+      renderer.getDrawingBufferSize(material.uniforms.uResolution.value);
+      material.uniforms.uColumn.value = CONTENT_WIDTH / clientWidth;
+      render();
     };
-    window.addEventListener("mousemove", onMouseMove);
+    resize();
+    window.addEventListener("resize", resize);
 
-    // 4) Handle resize
-    const onResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      if (materialRef.current) {
-        materialRef.current.uniforms.uResolution.value.set(w, h);
-      }
-      regenerateCloud();
-    };
-    window.addEventListener("resize", onResize);
-
-    // 5) Animation loop
+    let frameId;
     const clock = new THREE.Clock();
     const animate = () => {
-      const delta = clock.getDelta();
-      if (materialRef.current) {
-        materialRef.current.uniforms.uTime.value += delta * 300.0;
-      }
-      // Slight camera tilt
-      camera.rotation.x = -mouseY * 0.25;
-      camera.rotation.y = mouseX * 0.25;
-      renderer.render(scene, camera);
-      animationIdRef.current = requestAnimationFrame(animate);
+      material.uniforms.uTime.value += Math.min(clock.getDelta(), 0.1) * SPEED;
+      render();
+      frameId = requestAnimationFrame(animate);
     };
-    animate();
+    if (!reducedMotion) animate();
 
-    // Clean up on unmount
     return () => {
-      cancelAnimationFrame(animationIdRef.current);
-      if (rendererRef.current) {
-        container.removeChild(rendererRef.current.domElement);
-        rendererRef.current.dispose();
-      }
-      sceneRef.current.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-      });
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", resize);
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Render a wrapper div that holds the fixed canvas + children
   return (
     <div
       ref={containerRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        overflow: "auto",
-      }}
-    >
-      {/* children will scroll over the fixed‐position canvas behind */}
-      <div style={{ position: "relative", zIndex: 1 }}>
-        <img
-          src="/images/nad.gif"
-          alt="overlay bg"
-          className="w-full h-full opacity-5 absolute top-0 left-0 bottom-0 right-0 z-0"
-        />
-        {children}
-      </div>
-    </div>
+      className="fixed inset-0 -z-10 pointer-events-none"
+      aria-hidden="true"
+    />
   );
 };
 

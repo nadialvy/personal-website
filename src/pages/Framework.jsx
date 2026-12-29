@@ -43,76 +43,87 @@ const Framework = () => {
       return;
     }
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: drawRef.current,
-        start: "center 10%",
-        end: "+=500px",
-        scrub: 4,
-      },
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: drawRef.current,
+          start: "center 10%",
+          end: "+=500px",
+          scrub: 4,
+        },
+      });
+
+      tl.to(drawRef.current, {
+        y: -300,
+        x: -60,
+        ease: "none",
+        duration: 3,
+      })
+        .to(
+          dogRef.current,
+          { y: -210, x: -510, ease: "none", duration: 2.8 },
+          "<",
+        )
+        .to(
+          spsRef.current,
+          { y: -300, x: 190, ease: "none", duration: 2.5 },
+          "<",
+        )
+        .to(
+          bethRef.current,
+          { y: -230, x: 190, ease: "none", duration: 2.5 },
+          "<",
+        )
+        .to(
+          roomRef.current,
+          { y: -30, x: 400, ease: "none", duration: 2.4 },
+          "<",
+        )
+        .to(
+          handRef.current,
+          { y: 70, x: 700, ease: "none", duration: 2.6 },
+          "<",
+        )
+        .to(
+          polaroidRef.current,
+          { y: 140, x: 490, ease: "none", duration: 3.2 },
+          "<",
+        )
+        .to(
+          purpleRef.current,
+          { y: 130, x: -600, ease: "none", duration: 3 },
+          "<",
+        )
+        .to(
+          agreementRef.current,
+          { y: 430, x: -400, ease: "none", duration: 3 },
+          "<",
+        )
+        .to(
+          trinaRef.current,
+          { y: 430, x: -440, ease: "none", duration: 3 },
+          "<",
+        );
+
+      gsap.to(agreementRef.current, {
+        clipPath: "inset(0% 0% 100% 0%)",
+        ease: "none",
+        duration: 2.5,
+        scrollTrigger: {
+          trigger: agreementRef.current,
+          start: "center top",
+          end: "+=200",
+          scrub: 2.5,
+        },
+      });
     });
 
-    tl.to(drawRef.current, {
-      y: -300,
-      x: -60,
-      ease: "none",
-      duration: 3,
-    })
-      .to(
-        dogRef.current,
-        { y: -210, x: -510, ease: "none", duration: 2.8 },
-        "<"
-      )
-      .to(spsRef.current, { y: -300, x: 190, ease: "none", duration: 2.5 }, "<")
-      .to(
-        bethRef.current,
-        { y: -230, x: 190, ease: "none", duration: 2.5 },
-        "<"
-      )
-      .to(roomRef.current, { y: -30, x: 400, ease: "none", duration: 2.4 }, "<")
-      .to(handRef.current, { y: 70, x: 700, ease: "none", duration: 2.6 }, "<")
-      .to(
-        polaroidRef.current,
-        { y: 140, x: 490, ease: "none", duration: 3.2 },
-        "<"
-      )
-      .to(
-        purpleRef.current,
-        { y: 130, x: -600, ease: "none", duration: 3 },
-        "<"
-      )
-      .to(
-        agreementRef.current,
-        { y: 430, x: -400, ease: "none", duration: 3 },
-        "<"
-      )
-      .to(
-        trinaRef.current,
-        { y: 430, x: -440, ease: "none", duration: 3 },
-        "<"
-      );
-
-    gsap.to(agreementRef.current, {
-      clipPath: "inset(0% 0% 100% 0%)",
-      ease: "none",
-      duration: 2.5,
-      scrollTrigger: {
-        trigger: agreementRef.current,
-        start: "center top",
-        end: "+=200",
-        scrub: 2.5,
-      },
-    });
-
-    return () => {
-      // biome-ignore lint/complexity/noForEach: <explanation>
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []); 
+    return () => ctx.revert();
+  }, []);
 
   return (
     <SmoothScrolling>
-      <div className="framework">
+      <div className="framework bg-white text-black">
         <CanvasDraw />
         <div className="relative -mt-1 z-50 w-full overflow-visible">
           <div className="lg:min-h-[110vh] min-h-[100vh] w-full z-0 relative">
@@ -215,7 +226,10 @@ const Framework = () => {
           </div>
 
           <div className="flex flex-col max-lg:min-h-[30vh] ml-[13%] text-[30px] lg:text-[36px] font-semibold items-start justify-start">
-            <p className="leading-none mb-0">Dropbox is designed <br className="hidden lg:block" /> to simplify <br className="hidden lg:block" /> the frenzy of modern work</p>
+            <p className="leading-none mb-0">
+              Dropbox is designed <br className="hidden lg:block" /> to simplify{" "}
+              <br className="hidden lg:block" /> the frenzy of modern work
+            </p>
           </div>
           <div className="hidden lg:flex flex-col ml-[12.7%] mt-[6%] mr-[7.5%]">
             <div className="flex justify-between items-start">

@@ -22,7 +22,7 @@ const AnimatedSVG = () => {
     });
 
     // Trigger animation when SVG enters viewport
-    gsap.to(path, {
+    const tween = gsap.to(path, {
       strokeDashoffset: 0, // Draw effect
       duration: 2,
       ease: "power2.out",
@@ -33,6 +33,11 @@ const AnimatedSVG = () => {
         scrub: false, // Set to true if you want it to animate as you scroll
       },
     });
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
   }, []);
 
   return (

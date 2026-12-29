@@ -1,9 +1,3 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"); */
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@100;200;300;400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Prompt:wght@100;200;300;400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Merriweather:wght@100;200;300;400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100;200;300;400;500;600;700;800;900&display=swap");
-
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
@@ -22,17 +16,28 @@ html::-webkit-scrollbar {
 
 * {
   font-family: "Prompt", sans-serif;
+}
+
+/* the framework collage is laid out around this */
+:where(.framework *) {
   overflow-x: hidden;
 }
 
-.greetings * {
+.greetings *,
+.project-modal * {
   font-family: "Roboto Mono", monospace !important;
-  cursor: none !important;
+}
+
+/* hide the native cursor only where the custom one is shown */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .greetings,
+  .greetings * {
+    cursor: none !important;
+  }
 }
 
 .greetings {
-  overflow-x: hidden;
-  overflow-y: hidden;
+  overflow: clip;
 }
 
 .merritext {
@@ -98,12 +103,8 @@ html::-webkit-scrollbar {
     auto;
 }
 
-html {
-  overflow-x: hidden;
-}
-
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -142,7 +143,7 @@ body::-webkit-scrollbar {
 
 /* Ensure no scrollbars appear anywhere */
 #root {
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -163,9 +164,6 @@ body::-webkit-scrollbar {
   justify-content: center;
   overflow: hidden;
   z-index: 50;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
 #cards {
@@ -180,8 +178,9 @@ body::-webkit-scrollbar {
 }
 
 .card {
-  --spacing: 20px;
   position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 85%;
   box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
@@ -238,64 +237,26 @@ body::-webkit-scrollbar {
   height: 100%;
 }
 
-.wheel-container {
-  border: 1px solid palevioletred;
-  position: relative;
-  margin-top: 400vh;
-  width: 100%;
-  /* display: flex; */
-  /* align-items: center; */
-  /* justify-content: center; */
-  overflow: hidden;
-  z-index: 0;
-  /* clip-path: inset(0 0 50% 0); */
-}
-
-.slider-section {
-  height: 22vh;
-  bottom: 0;
-  position: fixed;
-  width: 100%;
-}
-
+/* social wheel: positioned in CSS, GSAP only rotates the parent */
 .wheel {
+  --wheel-size: min(800px, 90vw, 110vh);
   position: absolute;
-  top: 10%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100vw;
-  height: 100vw;
-  max-width: 800px;
-  max-height: 800px;
-  left: 50%;
-  transform: translateX(-50%);
-  overflow: visible;
+  left: calc(50% - var(--wheel-size) / 2);
+  bottom: calc(var(--wheel-size) / -2);
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  will-change: transform;
 }
 
 .wheel__card {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 10%;
-  max-width: 200px;
-  aspect-ratio: 1 / 1;
-  z-index: 10;
-  pointer-events: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle))
+    translateY(calc(var(--wheel-size) / -2.4));
 }
 
-.wheel__card img {
-  width: 200%;
-  pointer-events: none;
-  z-index: 999;
-  cursor: pointer;
-}
-
-@media (max-width: 1024px) {
-  .wheel {
-    display: none !important;
-  }
-
+@media (max-width: 1023px) {
   .card:nth-child(1) {
     margin-top: 10%;
     z-index: 50;
@@ -337,77 +298,12 @@ body::-webkit-scrollbar {
   }
 }
 
-.card {
-  will-change: transform;
-}
-
-.projects-container {
-  transform: none !important;
-  perspective: none !important;
-  filter: none !important;
-}
-
-.fixed-center {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  z-index: 40;
-}
-
-/* Prevent GSAP animations from causing scroll glitches */
-[style*="transform"] {
-  backface-visibility: hidden;
-  perspective: 1000px;
-}
-
-/* Ensure greetings animation container doesn't overflow */
-.greetings [style*="transform"] {
-  contain: layout style paint;
-}
-
-
-/* Styling for the new draggable gallery */
-.gallery-container {
-  width: 100%;
-  height: 100vh; /* Make it take up the full viewport height */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative; /* Important for positioning the children */
-  overflow: hidden; /* Hide anything that goes outside the bounds */
-  cursor: grab;
-}
-
-.gallery-container:active {
-  cursor: grabbing;
-}
-
-.gallery__img {
-  position: absolute; /* Essential for GSAP to position it */
-  width: 150px; /* Adjust size as needed */
-  height: 150px; /* Adjust size as needed */
-  border-radius: 50%;
-  background-color: #4a4a4a;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.gallery-item-content {
-  text-align: center;
-  color: white;
-  padding: 1rem;
-}
-
-body.light p {
+body.light .greetings p {
   color: black;
 }
-body.dark p {
+body.dark .greetings p {
   color: white;
 }
-p.force-white {
+.greetings p.force-white {
   color: white !important;
 }

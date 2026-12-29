@@ -6,12 +6,9 @@ export const ThemeContext = createContext({
 });
 
 export function ThemeProvider({ children }) {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem("theme");
-    if (stored === "dark") setIsDark(true);
-  }, []);
+  const [isDark, setIsDark] = useState(
+    () => window.localStorage.getItem("theme") === "dark"
+  );
 
   useEffect(() => {
     if(isDark){

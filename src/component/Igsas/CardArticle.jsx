@@ -19,20 +19,6 @@ const CardArticle = () => {
   // first card pinning start
   const triggerStartCardRef = useRef(null);
   const pinFirstCardRef = useRef(null);
-  const [hasScrolled1500px, setHasScrolled1500px] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY >= 1500 && !hasScrolled1500px) {
-        setHasScrolled1500px(true);
-      } else if (window.scrollY <= 1500 || window.scrollY >= 2500) {
-        setHasScrolled1500px(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [hasScrolled1500px]);
 
   // initialize scrollMagic ketika komponennya mount dan dibersihin ketika komponennya unmount
   useEffect(() => {
@@ -52,7 +38,7 @@ const CardArticle = () => {
     return () => {
       controller.destroy(true);
     };
-  });
+  }, []);
 
   return (
     <div className="relative max-w-screen bg-white px-16 mt-24 max-lg:px-4 max-lg:mt-10">
@@ -194,7 +180,7 @@ const CardArticle = () => {
               </div>
               <div className="flex flex-col mt-12 justify-center items-center gap-6">
                 <div className="flex max-lg:flex-col lg:pr-8 justify-start items-start gap-4">
-                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl">
+                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl overflow-hidden">
                     <div className="bg-cover w-full h-full bg-no-repeat bg-article1 hover:bg-[110%] transition-all duration-300 ease-in-out">
                       {}
                     </div>
@@ -210,7 +196,7 @@ const CardArticle = () => {
                   </div>
                 </div>
                 <div className="flex max-lg:flex-col lg:pr-8 justify-start items-start gap-4">
-                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl">
+                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl overflow-hidden">
                     <div className="bg-cover w-full h-full bg-no-repeat bg-article2 hover:bg-[110%] transition-all duration-300 ease-in-out">
                       {}
                     </div>
@@ -226,7 +212,7 @@ const CardArticle = () => {
                   </div>
                 </div>
                 <div className="flex max-lg:flex-col lg:pr-8 justify-start items-start gap-4">
-                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl">
+                  <div className="w-1/2 max-lg:w-full h-[150px] max-lg:h-[200px] max-lg:rounded-lg rounded-xl overflow-hidden">
                     <div className="bg-cover w-full h-full bg-no-repeat bg-article3 hover:bg-[140%] transition-all duration-300 ease-in-out">
                       {}
                     </div>

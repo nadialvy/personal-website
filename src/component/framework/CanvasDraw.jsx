@@ -31,17 +31,27 @@ const CanvasDraw = () => {
     ctxRef.current = ctx;
   }, [color, brushSize]);
 
+  // Posisi pointer relatif ke canvas
+  const getPoint = (event) => {
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+    return [
+      ((event.clientX - rect.left) * canvas.width) / rect.width,
+      ((event.clientY - rect.top) * canvas.height) / rect.height,
+    ];
+  };
+
   // Start gambar
   const startDrawing = (event) => {
     ctxRef.current.beginPath();
-    ctxRef.current.moveTo(event.clientX, event.clientY);
+    ctxRef.current.moveTo(...getPoint(event));
     setDrawing(true);
   };
 
   // Proses gambar atau hapus line
   const draw = (event) => {
     if (!drawing) return;
-    ctxRef.current.lineTo(event.clientX, event.clientY);
+    ctxRef.current.lineTo(...getPoint(event));
     if (isEraserMode) {
       ctxRef.current.strokeStyle = "#20191b";
       ctxRef.current.lineWidth = 28;
@@ -162,37 +172,37 @@ const CanvasDraw = () => {
           alt="blue"
           className="absolute top-[10%] right-[35%] max-lg:w-24 pointer-events-none z-10 w-40"
           data-aos="zoom-in"
-          duration="200"
+          data-aos-duration="200"
         />
         <img
           src="/images/framework/star.png"
           alt="blue"
           className="absolute top-[50%] max-lg:w-20 left-[10%] pointer-events-none z-10 w-28 "
           data-aos="zoom-in"
-          duration="300"
-          delay="100"
+          data-aos-duration="300"
+          data-aos-delay="100"
         />
         <img
           src="/images/framework/smile.png"
           alt="blue"
           className="absolute max-lg:hidden top-[34%] left-[20%] pointer-events-none z-10 w-20"
           data-aos="zoom-in"
-          duration="400"
+          data-aos-duration="400"
         />
         <img
           src="/images/framework/cloud.png"
           alt="blue"
           className="absolute top-[30%] max-lg:w-12 right-[10%] pointer-events-none z-10 w-28"
           data-aos="zoom-in"
-          duration="300"
-          delay="20"
+          data-aos-duration="300"
+          data-aos-delay="50"
         />
         <img
           src="/images/framework/lamp.png"
           alt="blue"
           className="absolute max-lg:hidden top-[56%] right-[19%] pointer-events-none z-10 w-52"
           data-aos="zoom-in"
-          duration="300"
+          data-aos-duration="300"
         />
         {/* asset end */}
 
@@ -208,11 +218,12 @@ const CanvasDraw = () => {
         {/* Canvas */}
         <canvas
           ref={canvasRef}
-          className="w-full h-auto z-20 bg-[#20191b]"
-          onMouseDown={startDrawing}
-          onMouseMove={draw}
-          onMouseUp={stopDrawing}
-          onMouseLeave={stopDrawing}
+          className="w-full h-auto z-20 bg-[#20191b] touch-pan-y"
+          onPointerDown={startDrawing}
+          onPointerMove={draw}
+          onPointerUp={stopDrawing}
+          onPointerCancel={stopDrawing}
+          onPointerLeave={stopDrawing}
         />
       </div>
     </>

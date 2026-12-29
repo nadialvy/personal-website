@@ -26,7 +26,7 @@ export default function Igsas() {
   return (
     <>
       <SmoothScrolling>
-        <div className="w-screen min-h-screen overflow-x-hidden">
+        <div className="w-full min-h-screen overflow-x-clip bg-white text-black">
           {/* Hero Section */}
           <div className="bg-hero-img bg-fixed flex flex-col justify-end bg-center bg-cover h-screen pb-12 bg-no-repeat">
             <div

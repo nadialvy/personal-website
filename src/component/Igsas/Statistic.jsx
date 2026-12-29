@@ -2,6 +2,33 @@ import { useRef, useEffect, useState } from "react";
 import { motion, useTransform, useScroll } from "framer-motion";
 
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const useCountUp = (end, duration, ease) => {
+  const ref = useRef(null);
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const counter = { value: 0 };
+    const tween = gsap.to(counter, {
+      value: end,
+      duration,
+      ease,
+      onUpdate: () => setValue(Math.round(counter.value)),
+      scrollTrigger: { trigger: ref.current, start: "top 80%", once: true },
+    });
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [end, duration, ease]);
+
+  return [ref, value];
+};
+
 const Statistic = () => {
   const circleRef = useRef(null);
 
@@ -12,74 +39,10 @@ const Statistic = () => {
 
   const rotate = useTransform(scrollYProgress, [0, 1], [-180, 180]);
 
-  const firstNumberRef = useRef(null);
-  const [firstNumberVal, setFirstNumberVal] = useState(0);
-  useEffect(() => {
-    const target = {
-      value: firstNumberVal.value,
-    };
-
-    gsap.to(target, {
-      duration: 5,
-      value: "+=120",
-      roundProps: "value",
-      ease: "power1.out",
-      onUpdate: () => {
-        setFirstNumberVal(Math.floor(target.value));
-      },
-      scrollTrigger: {
-        trigger: firstNumberRef.current,
-        start: "top 80%",
-        toggleActions: "play none none none",
-      },
-    });
-  }, [firstNumberVal.value]);
-
-  const secNumberRef = useRef(null);
-  const [secNumberVal, setSecNumberVal] = useState(0);
-  useEffect(() => {
-    const target = {
-      value: secNumberVal.value,
-    };
-
-    gsap.to(target, {
-      duration: 4,
-      ease: "power1.out",
-      value: "+=24",
-      roundProps: "value",
-      onUpdate: () => {
-        setSecNumberVal(Math.floor(target.value));
-      },
-      scrollTrigger: {
-        trigger: secNumberRef.current,
-        start: "top 80%",
-        toggleActions: "play none none none",
-      },
-    });
-  }, [secNumberVal.value]);
-
-  const thirdNumberRef = useRef(null);
-  const [thirdNumberVal, setThirdNumberVal] = useState(0);
-  useEffect(() => {
-    const target = {
-      value: thirdNumberVal.value,
-    };
-
-    gsap.to(target, {
-      duration: 8,
-      ease: "power4.out",
-      roundProps: "value",
-      value: "+=50",
-      onUpdate: () => {
-        setThirdNumberVal(Math.floor(target.value));
-      },
-      scrollTrigger: {
-        start: "top 80%",
-        trigger: thirdNumberRef.current,
-        toggleActions: "play none none none",
-      },
-    });
-  }, [thirdNumberVal.value]);
+  const [firstNumberRef, firstNumberVal] = useCountUp(120, 5, "power1.out");
+  const [secNumberRef, secNumberVal] = useCountUp(24, 4, "power1.out");
+  const [depotNumberRef, depotNumberVal] = useCountUp(24, 4, "power1.out");
+  const [thirdNumberRef, thirdNumberVal] = useCountUp(50, 8, "power4.out");
 
   return (
     <div className="relative h-[800px]">
@@ -120,9 +83,9 @@ const Statistic = () => {
                 <div className="flex flex-col items-start overflow-hidden justify-start">
                   <p
                     className="lg:text-[96px] text-[24px] overflow-hidden leading-tight"
-                    ref={secNumberRef}
+                    ref={depotNumberRef}
                   >
-                    {secNumberVal}
+                    {depotNumberVal}
                   </p>
                   <p className="leading-tight overflow-hidden -pb-12">DEPO</p>
                 </div>

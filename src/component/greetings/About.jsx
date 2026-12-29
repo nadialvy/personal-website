@@ -7,7 +7,7 @@ export default function About() {
     <div
       className={`flex max-lg:px-3 flex-col text-[15px] lg:text-[16px] gap-y-4 mt-12 p-4 cursor-default ${
         isDark
-          ? "bg-white/10 shadow-lg rounded-lg backdrop-blur-sm border-white/10 border"
+          ? "bg-[#17171b]/85 shadow-lg rounded-lg backdrop-blur-md border-white/10 border"
           : ""
       } `}
     >

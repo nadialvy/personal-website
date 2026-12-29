@@ -55,7 +55,7 @@ const HoriScroll = () => {
     // 4️. `pin: true` → Elemen tetap di tempat (sticky effect)
     // 5️. `scrub: 1` → Animasi mengikuti kecepatan scroll (smooth scroll effect)
     // 6️. `animation: tween` → Menggunakan animasi GSAP yang sudah dibuat di atas
-    ScrollTrigger.create({
+    const trigger = ScrollTrigger.create({
       trigger: useRacesWrapperRef.current,
       start: () => (window.innerWidth >= 1024 ? "top 2%" : "top 12%"),
       end: `+=${amountToScroll}`,
@@ -65,15 +65,14 @@ const HoriScroll = () => {
     });
 
     return () => {
+      trigger.kill();
       tween.kill();
-      // biome-ignore lint/complexity/noForEach: <explanation>
-      ScrollTrigger.getAll().forEach((t) => t.kill());
     };
   }, [amountToScroll]);
 
   return (
     <>
-      <div className="lg:h-[20vh] hidden lg:block border border-red-300 mt-0 lg:mt-24 pt-24 bg-[#fefeff]" />
+      <div className="lg:h-[20vh] hidden lg:block mt-0 lg:mt-24 pt-24 bg-[#fefeff]" />
 
       <div
         ref={useRacesWrapperRef}
@@ -95,7 +94,7 @@ const HoriScroll = () => {
             <div className="w-1/2 overflow-y-hidden flex flex-col items-end justify-end">
               <img
                 alt="img"
-                src="/images/hist-1.png"
+                src="/images/hist-1.webp"
                 className="pl-20 w-[700px] overflow-y-hidden h-[700px]"
               />
             </div>
@@ -104,7 +103,7 @@ const HoriScroll = () => {
             <div className="w-1/2 overflow-y-hidden flex flex-col items-start justify-start">
               <img
                 alt="img"
-                src="/images/hist-2.png"
+                src="/images/hist-2.webp"
                 className="w-[700px] overflow-y-hidden h-[700px]"
               />
             </div>
@@ -131,7 +130,7 @@ const HoriScroll = () => {
             <div className="w-1/2 overflow-y-hidden flex flex-col items-end justify-end">
               <img
                 alt="img"
-                src="/images/hist-3.png"
+                src="/images/hist-3.webp"
                 className="pl-20 w-[700px] overflow-y-hidden h-[700px]"
               />
             </div>
@@ -140,7 +139,7 @@ const HoriScroll = () => {
             <div className="w-1/2 overflow-y-hidden flex flex-col items-start justify-start">
               <img
                 alt="img"
-                src="/images/hist-4.png"
+                src="/images/hist-4.webp"
                 className="w-[700px] overflow-y-hidden h-[700px]"
               />
             </div>
