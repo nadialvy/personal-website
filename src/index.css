@@ -153,88 +153,11 @@ body::-webkit-scrollbar {
 }
 
 /* cards project*/
-.cards-container {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  /* border: 1px solid rgb(106, 199, 69); */
-  display: flex;
-  /* background-color: #ffe047; */
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  z-index: 50;
-}
-
-#cards {
-  position: relative;
-  width: 100%;
-  max-width: 1000px;
-  height: 100%;
-  margin: 0 auto;
-  list-style: none;
-  padding: 0;
-  z-index: 50;
-}
-
 .card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 85%;
+  background-color: #141417;
+  border: 1px solid #55555e;
   box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
-  margin-bottom: 10%;
-  background-color: white;
   will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-/* Card colors */
-.card:nth-child(1) {
-  z-index: 50;
-}
-
-.card:nth-child(2) {
-  margin-top: 2%;
-  z-index: 49;
-}
-
-.card:nth-child(3) {
-  margin-top: 4%;
-  z-index: 48;
-}
-
-.card:nth-child(4) {
-  margin-top: 6%;
-  z-index: 47;
-}
-
-.card:nth-child(5) {
-  margin-top: 8%;
-  z-index: 46;
-}
-
-.card:nth-child(6) {
-  margin-top: 10%;
-  z-index: 45;
-}
-
-.card:nth-child(7) {
-  margin-top: 12%;
-  z-index: 44;
-}
-
-.card:nth-child(8) {
-  margin-top: 14%;
-  z-index: 43;
-}
-
-.card-body {
-  padding: 2rem;
-  width: 100%;
-  height: 100%;
 }
 
 /* social wheel: positioned in CSS, GSAP only rotates the parent */
@@ -254,48 +177,6 @@ body::-webkit-scrollbar {
   left: 50%;
   transform: translate(-50%, -50%) rotate(var(--angle))
     translateY(calc(var(--wheel-size) / -2.4));
-}
-
-@media (max-width: 1023px) {
-  .card:nth-child(1) {
-    margin-top: 10%;
-    z-index: 50;
-  }
-
-  .card:nth-child(2) {
-    margin-top: 20%;
-    z-index: 49;
-  }
-
-  .card:nth-child(3) {
-    margin-top: 30%;
-    z-index: 48;
-  }
-
-  .card:nth-child(4) {
-    margin-top: 40%;
-    z-index: 47;
-  }
-
-  .card:nth-child(5) {
-    margin-top: 50%;
-    z-index: 46;
-  }
-
-  .card:nth-child(6) {
-    margin-top: 60%;
-    z-index: 45;
-  }
-
-  .card:nth-child(7) {
-    margin-top: 70%;
-    z-index: 44;
-  }
-
-  .card:nth-child(8) {
-    margin-top: 80%;
-    z-index: 43;
-  }
 }
 
 body.light .greetings p {

@@ -30,71 +30,56 @@ const ProjectCard = ({
   const trimmedText = `${description.slice(0, 100)}...`;
   return (
     <>
-      <li
-        className={`card overflow-hidden rounded-3xl max-lg:rounded-xl max-w-full grayscale hover:grayscale-0 transition-[filter] duration-300 ${bgImage} bg-center bg-no-repeat bg-cover group relative`}
-      >
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-black opacity-70 lg:opacity-45" />
+      <li className="h-[100lvh] sticky top-0 grid content-center max-lg:px-3 pointer-events-none">
+        <div className="card pointer-events-auto h-[80lvh] w-full origin-top flex flex-col overflow-hidden rounded-3xl max-lg:rounded-xl max-w-full grayscale hover:grayscale-0 transition-[filter] duration-300">
+          <div
+            className={`flex-1 min-h-0 w-full ${bgImage} bg-top bg-no-repeat bg-cover`}
+          />
 
-        {/* Card Body */}
-        <div className="card-body relative flex flex-col w-full justify-between items-start z-10 h-full p-6 max-lg:p-4 text-white">
-          <div className="flex w-full justify-between items-stretch">
-            <h2 className="max-lg:text-[14px] text-[20px] text-white">
-              {role}
-            </h2>
-            <p className="text-end max-lg:text-[14px] text-white force-white">
-              {duration}
-            </p>
-          </div>
+          <div className="w-full shrink-0 bg-[#141417] border-t border-white/10 p-6 max-lg:p-4 text-[14px]">
+            <div className="flex w-full justify-between items-center gap-4 text-[14px] max-lg:text-[12px]">
+              <p className="force-white opacity-70">{role}</p>
+              <p className="force-white opacity-70 text-end">{duration}</p>
+            </div>
 
-          {/* Project Details */}
-          <div className="flex w-full flex-col justify-start items-start text-[14px]">
-            <div className="flex max-lg:flex-col max-lg:justify-start max-lg:items-start justify-between w-full items-center gap-4">
-              <p
-                className={`max-lg:text-[18px] force-white text-[24px] mb-2 font-semibold ${
-                  hasLink ? "max-lg:-mb-4" : ""
-                }`}
-              >
+            <div className="flex w-full justify-between items-center gap-4 mt-2 mb-3">
+              <h2 className="text-white text-[24px] max-lg:text-[18px] font-semibold">
                 {title}
-              </p>
+              </h2>
               {hasLink && (
                 <a
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="max-lg:text-[12px] max-lg:mt-2 text-end px-4 py-1 mb-2 hover:border-black hover:text-black hover:bg-white duration-150 transition-all"
+                  className="shrink-0 text-white max-lg:text-[12px] px-4 py-1 border border-white/50 hover:border-white hover:text-black hover:bg-white duration-150 transition-colors"
                 >
                   View Project
                 </a>
               )}
             </div>
 
-            <p className="text-justify force-white block lg:hidden [text-shadow:_0_1px_0_rgb(0_0_0_/_90%)]">
+            <p className="force-white opacity-90 leading-relaxed lg:hidden">
               {trimmedText}{" "}
-              {/* biome-ignore lint/a11y/useButtonType: <explanation> */}
               <button
-                className="text-yellow-500 font-medium underline"
+                type="button"
+                className="text-yellow-400 font-medium underline"
                 onClick={() => setIsModalOpen(true)}
               >
                 Read more
               </button>
             </p>
-            <p className="text-justify force-white hidden lg:block [text-shadow:_0_1px_0_rgb(0_0_0_/_90%)]">
+            <p className="force-white opacity-90 leading-relaxed hidden lg:block">
               {description}
             </p>
 
-            <hr className="w-full h-[0.5px] bg-white my-4" />
-
-            {/* Tech Stack */}
-            <div className="flex w-full flex-wrap justify-start items-start gap-2">
-              {techStack.map((tech, index) => (
-                <div
-                  // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-                  key={index}
-                  className="flex text-[10px] lg:text-[16px] bg-white bg-opacity-35 [text-shadow:_0_1px_0_rgb(0_0_0_/_40%)] justify-start items-center gap-1 border border-white px-3 py-[2px]"
+            <div className="flex w-full flex-wrap gap-2 mt-4">
+              {techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="text-white text-[10px] lg:text-[13px] bg-white/10 border border-white/25 px-3 py-[2px]"
                 >
-                  <p className="force-white">{tech}</p>
-                </div>
+                  {tech}
+                </span>
               ))}
             </div>
           </div>
@@ -130,7 +115,7 @@ const ProjectCard = ({
               </p>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );
