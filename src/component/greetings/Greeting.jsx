@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
+import SelectionBox from "./SelectionBox";
 import ThemeToggle from "./ThemeToggle";
 
 const greetings = [
@@ -54,7 +55,9 @@ export default function Greeting() {
         </div>
         <p className="max-lg:text-[18px] text-[24px] font-roboto z-20">
           <span data-wave>I'm</span>{" "}
-          <span className="font-semibold font-roboto cursor-target">Nadia</span>{" "}
+          <SelectionBox>
+            <span className="font-semibold font-roboto">Nadia</span>
+          </SelectionBox>{" "}
           <span data-wave>Lovely</span>
         </p>
       </div>
