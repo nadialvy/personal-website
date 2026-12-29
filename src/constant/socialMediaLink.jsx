@@ -14,7 +14,7 @@ const socialMediaLinks = [
   {
     href: "https://www.linkedin.com/in/nadia-lovely",
     icon: "/images/socialmedia/4.png",
-    alt: "Linkedin",
+    alt: "LinkedIn",
     label: "Nadia Lovely",
   },
   {
