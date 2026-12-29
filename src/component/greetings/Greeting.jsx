@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
 import SelectionBox from "./SelectionBox";
+import SoundToggle from "./SoundToggle";
 import ThemeToggle from "./ThemeToggle";
 
 const greetings = [
@@ -25,7 +26,7 @@ export default function Greeting() {
     tl.fromTo(
       greetingsRef.current,
       { y: 50 },
-      { y: 0, duration: 1, ease: "power2.inOut" }
+      { y: 0, duration: 1, ease: "power2.inOut" },
     ).to(greetingsRef.current, {
       y: -50,
       duration: 1,
@@ -61,7 +62,8 @@ export default function Greeting() {
           <span data-wave>Lovely</span>
         </p>
       </div>
-      <div data-wave className="hidden lg:block py-3">
+      <div data-wave className="hidden lg:flex py-3">
+        <SoundToggle />
         <ThemeToggle />
       </div>
     </div>
