@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { sound } from "../../utils/sound";
 
 const corners = [
   "-left-[3px] -top-[3px]",
@@ -12,6 +13,8 @@ export default function SelectionBox({ children }) {
     <motion.span
       drag
       dragSnapToOrigin
+      onDragStart={() => sound.play("grab")}
+      onDragEnd={() => sound.play("release")}
       dragElastic={0.6}
       dragTransition={{ bounceStiffness: 320, bounceDamping: 16 }}
       className="relative inline-block px-2 mx-1 select-none"

@@ -1,5 +1,6 @@
 import { createContext, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { sound } from "../utils/sound";
 
 const REVEAL_MS = 1200;
 const OVAL = 1.25;
@@ -30,7 +31,7 @@ const revealFrom = (origin) => {
       easing: "cubic-bezier(0.65, 0, 0.35, 1)",
       fill: "both",
       pseudoElement: "::view-transition-new(root)",
-    }
+    },
   );
 };
 
@@ -41,7 +42,7 @@ const holdTransition = () =>
       duration: 1000,
       iterations: Infinity,
       pseudoElement: "::view-transition",
-    }
+    },
   );
 
 const canReveal = () =>
@@ -51,7 +52,7 @@ const canReveal = () =>
 export function ThemeProvider({ children }) {
   // isDark: where we are heading, pageIsDark: what the DOM shows
   const [isDark, setIsDark] = useState(
-    () => window.localStorage.getItem("theme") === "dark"
+    () => window.localStorage.getItem("theme") === "dark",
   );
   const [pageIsDark, setPageIsDark] = useState(isDark);
   const [iconKey, setIconKey] = useState(0);
@@ -73,21 +74,29 @@ export function ThemeProvider({ children }) {
     active.current = run;
     let oval;
     let hold;
+    let sweep;
 
     const transition = document.startViewTransition(() =>
       flushSync(() => {
         setIsDark(target.current);
         setPageIsDark(next);
-      })
+      }),
     );
 
     const reveal = () => {
       oval = revealFrom(origin);
       hold = holdTransition();
 
+      sweep = sound.play("theme", { to: next ? "dark" : "light" });
+
       run.steer = () => {
-        if (!run.settled) {
-          oval.updatePlaybackRate(target.current === next ? 1 : -1);
+        if (run.settled) return;
+        const forward = target.current === next;
+        oval.updatePlaybackRate(forward ? 1 : -1);
+        if (!sweep.steer(forward)) {
+          sweep = sound.play("theme", {
+            to: target.current ? "dark" : "light",
+          });
         }
       };
 
@@ -137,6 +146,7 @@ export function ThemeProvider({ children }) {
     } else if (origin && canReveal()) {
       startReveal(origin);
     } else {
+      sound.play("press");
       setIsDark(target.current);
       setPageIsDark(target.current);
     }

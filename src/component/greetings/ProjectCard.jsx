@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { sound } from "../../utils/sound";
 
 const ProjectCard = ({
   title,
@@ -52,6 +53,7 @@ const ProjectCard = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="open"
+                  onClick={() => sound.play("open")}
                   className="shrink-0 max-lg:text-[12px] px-4 py-1 border border-card-ink/50 hover:border-card-ink hover:text-card hover:bg-card-ink duration-150 transition-colors"
                 >
                   View Project
@@ -64,7 +66,10 @@ const ProjectCard = ({
               <button
                 type="button"
                 className="text-[color:var(--card-link)] font-medium underline"
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+                  sound.play("open");
+                  setIsModalOpen(true);
+                }}
               >
                 Read more
               </button>
