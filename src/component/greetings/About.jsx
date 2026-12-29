@@ -1,20 +1,13 @@
-import { useContext } from "react";
-import { ThemeContext } from "../ThemeContext";
 export default function About() {
-  const { isDark } = useContext(ThemeContext);
-
   return (
-    <div
-      className={`flex max-lg:px-3 flex-col text-[15px] lg:text-[16px] gap-y-4 mt-12 p-4 cursor-default ${
-        isDark
-          ? "bg-[#17171b]/85 shadow-lg rounded-lg backdrop-blur-md border-white/10 border"
-          : ""
-      } `}
-    >
-      <p className="font-roboto font-bold text-[24px] max-md:text-[19px]">
+    <div className="flex max-lg:px-3 flex-col text-[15px] lg:text-[16px] gap-y-4 relative p-4 cursor-default">
+      <p
+        data-wave
+        className="font-roboto font-bold text-[24px] max-md:text-[19px]"
+      >
         About Me
       </p>
-      <p className=" z-20 font-roboto -mt-3 text-justify">
+      <p data-wave className=" z-20 font-roboto -mt-3 text-justify">
         I didn’t plan to dive deep into frontend dev, but here I am, hooked
         since 2023.{" "}
         <span className="font-semibold cursor-target font-roboto">
@@ -28,7 +21,7 @@ export default function About() {
         having fun figuring out how to make both sides of the web work in
         harmony.
       </p>
-      <p className="font-roboto z-20 text-justify">
+      <p data-wave className="font-roboto z-20 text-justify">
         Right now, I’m balancing life as a 4th-semester Information Systems
         student at ITS while also rocking the role of{" "}
         <span className="font-roboto cursor-target font-semibold">
@@ -42,7 +35,7 @@ export default function About() {
           Life’s too short to stick to one thing, right?
         </span>
       </p>
-      <p className="font-roboto z-20 text-justify">
+      <p data-wave className="font-roboto z-20 text-justify">
         Personality-wise? People often think I’m all serious and no fun, but
         nah, I’m just one good convo away from going full-on talkative mode! I’m
         super easy to vibe with,{" "}

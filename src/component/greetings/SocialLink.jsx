@@ -3,7 +3,15 @@ import React from "react";
 import PropTypes from "prop-types";
 
 // default value for isLabelShow is false
-const SocialLink = ({ href, icon, alt, label, isLabelShow = false, isMobile = false, tabIndex }) => {
+const SocialLink = ({
+  href,
+  icon,
+  alt,
+  label,
+  isLabelShow = false,
+  isMobile = false,
+  tabIndex,
+}) => {
   return (
     <a
       href={href}
@@ -17,9 +25,9 @@ const SocialLink = ({ href, icon, alt, label, isLabelShow = false, isMobile = fa
       <img
         src={icon}
         alt={alt}
-        className={`rounded-lg ${isMobile ? "w-6 h-6" : "w-16 h-16"}`}
+        className={`ink-icon rounded-lg ${isMobile ? "w-6 h-6" : "w-16 h-16"}`}
       />
-      {isLabelShow && <p className="text-gray-800 text-[14px]">{label}</p>}
+      {isLabelShow && <p className="text-[14px]">{label}</p>}
     </a>
   );
 };
