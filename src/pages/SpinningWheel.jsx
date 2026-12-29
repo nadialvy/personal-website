@@ -23,6 +23,7 @@ const SpinningWheel = ({ children }) => {
         start: "top top",
         end: "+=150%",
         pin: true,
+        pinSpacing: false,
       });
 
       gsap.fromTo(
@@ -38,7 +39,7 @@ const SpinningWheel = ({ children }) => {
             scrub: true,
             invalidateOnRefresh: true,
           },
-        }
+        },
       );
     });
 
@@ -48,6 +49,7 @@ const SpinningWheel = ({ children }) => {
   return (
     <section
       ref={sectionRef}
+      data-cursor="say hi"
       className="relative w-full lg:h-screen lg:overflow-hidden"
     >
       {children}

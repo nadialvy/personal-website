@@ -31,19 +31,19 @@ const ProjectCard = ({
   return (
     <>
       <li className="h-[100lvh] sticky top-0 grid content-center max-lg:px-3 pointer-events-none">
-        <div className="card pointer-events-auto h-[80lvh] w-full origin-top flex flex-col overflow-hidden rounded-3xl max-lg:rounded-xl max-w-full grayscale hover:grayscale-0 transition-[filter] duration-300">
+        <div className="card pointer-events-auto h-[80lvh] w-full origin-top flex flex-col overflow-hidden rounded-3xl max-lg:rounded-xl max-w-full grayscale data-[active]:grayscale-0 transition-[filter] duration-500">
           <div
             className={`flex-1 min-h-0 w-full ${bgImage} bg-top bg-no-repeat bg-cover`}
           />
 
-          <div className="w-full shrink-0 bg-[#141417] border-t border-white/10 p-6 max-lg:p-4 text-[14px]">
+          <div className="w-full shrink-0 bg-card border-t border-card-ink/10 p-6 max-lg:p-4 text-[14px]">
             <div className="flex w-full justify-between items-center gap-4 text-[14px] max-lg:text-[12px]">
-              <p className="force-white opacity-70">{role}</p>
-              <p className="force-white opacity-70 text-end">{duration}</p>
+              <p className="opacity-70">{role}</p>
+              <p className="opacity-70 text-end">{duration}</p>
             </div>
 
             <div className="flex w-full justify-between items-center gap-4 mt-2 mb-3">
-              <h2 className="text-white text-[24px] max-lg:text-[18px] font-semibold">
+              <h2 className="text-[24px] max-lg:text-[18px] font-semibold">
                 {title}
               </h2>
               {hasLink && (
@@ -51,24 +51,25 @@ const ProjectCard = ({
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 text-white max-lg:text-[12px] px-4 py-1 border border-white/50 hover:border-white hover:text-black hover:bg-white duration-150 transition-colors"
+                  data-cursor="open"
+                  className="shrink-0 max-lg:text-[12px] px-4 py-1 border border-card-ink/50 hover:border-card-ink hover:text-card hover:bg-card-ink duration-150 transition-colors"
                 >
                   View Project
                 </a>
               )}
             </div>
 
-            <p className="force-white opacity-90 leading-relaxed lg:hidden">
+            <p className="opacity-90 leading-relaxed lg:hidden">
               {trimmedText}{" "}
               <button
                 type="button"
-                className="text-yellow-400 font-medium underline"
+                className="text-[color:var(--card-link)] font-medium underline"
                 onClick={() => setIsModalOpen(true)}
               >
                 Read more
               </button>
             </p>
-            <p className="force-white opacity-90 leading-relaxed hidden lg:block">
+            <p className="opacity-90 leading-relaxed hidden lg:block">
               {description}
             </p>
 
@@ -76,7 +77,7 @@ const ProjectCard = ({
               {techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="text-white text-[10px] lg:text-[13px] bg-white/10 border border-white/25 px-3 py-[2px]"
+                  className="text-[10px] lg:text-[13px] bg-card-ink/10 border border-card-ink/25 px-3 py-[2px]"
                 >
                   {tech}
                 </span>
@@ -98,14 +99,14 @@ const ProjectCard = ({
               role="dialog"
               aria-modal="true"
               aria-label={title}
-              className="bg-white rounded-xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto text-black relative"
+              className="bg-paper border border-ink/20 rounded-xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto text-ink relative"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setIsModalOpen(false)}
-                className="absolute top-2 right-2 px-2 text-gray-500 hover:text-black text-xl font-bold"
+                className="absolute top-2 right-2 px-2 text-ink/60 hover:text-ink text-xl font-bold"
               >
                 &times;
               </button>
@@ -115,7 +116,7 @@ const ProjectCard = ({
               </p>
             </div>
           </div>,
-          document.body,
+          document.body
         )}
     </>
   );
