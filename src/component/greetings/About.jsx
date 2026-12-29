@@ -9,7 +9,7 @@ export default function About() {
       </p>
       <p data-wave className=" z-20 font-roboto -mt-3 text-justify">
         I didn’t plan to dive deep into frontend dev, but here I am, hooked
-        since 2023.{" "}
+        since 2020.{" "}
         <span className="font-semibold cursor-target font-roboto">
           It's pure magic to see ideas transform into interactive interfaces.
         </span>{" "}
@@ -22,28 +22,28 @@ export default function About() {
         harmony.
       </p>
       <p data-wave className="font-roboto z-20 text-justify">
-        Right now, I’m balancing life as a 4th-semester Information Systems
-        student at ITS while also rocking the role of{" "}
+        Right now, I’m a{" "}
         <span className="font-roboto cursor-target font-semibold">
-          Project and Product Manager
+          Product Engineer
         </span>{" "}
-        in some different projects. I love mixing tech with management whether
-        it’s aligning timelines, brainstorming ideas, or making sure things
-        don’t go off the rails. I get a weird thrill from juggling multiple
-        things at once because exploring new stuff keeps me going.{" "}
+        at Marinachain while also rocking the role of{" "}
         <span className="font-roboto cursor-target font-semibold">
-          Life’s too short to stick to one thing, right?
+          Project Manager
+        </span>{" "}
+        in some different projects. I graduated from ITS with an Information
+        Systems degree, and in 2027 I’m off to Bali for the{" "}
+        <span className="font-roboto cursor-target font-semibold">
+          Apple Developer Academy
         </span>
+        , still working while I’m there. I love mixing tech with management
+        whether it’s aligning timelines, brainstorming ideas, or making sure
+        things don’t go off the rails. I like it better when I get to do a bit
+        of everything.
       </p>
       <p data-wave className="font-roboto z-20 text-justify">
-        Personality-wise? People often think I’m all serious and no fun, but
-        nah, I’m just one good convo away from going full-on talkative mode! I’m
-        super easy to vibe with,{" "}
-        <span className="font-roboto cursor-target font-semibold">
-          love yapping about anything and everything
-        </span>
-        . So, if you’re down to talk tech, life, or even random stuff, hit me
-        up!
+        Outside of work, I’m trying all the things I didn’t get to in college:
+        painting (my first beach turned out ugly), ice skating (I’ve lost count
+        of the falls, and one is on video), yoga, pilates, and a lot more books.
       </p>
     </div>
   );
