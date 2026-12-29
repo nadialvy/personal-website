@@ -73,6 +73,86 @@ html::-webkit-scrollbar {
   mix-blend-mode: normal;
 }
 
+/* canvas grid */
+.canvas-grid {
+  --margin: calc((100vw - 56rem) / 2);
+}
+
+.canvas-tile--ink {
+  background-color: rgb(var(--card));
+}
+
+.canvas-tile--hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(var(--ink) / 0.18) 0 1px,
+    transparent 1px 9px
+  );
+}
+
+.canvas-tile--dots {
+  background-image: radial-gradient(
+    rgb(var(--ink) / 0.32) 1px,
+    transparent 1.5px
+  );
+  background-size: 14px 14px;
+}
+
+.canvas-shape {
+  position: absolute;
+  background-color: rgb(var(--paper));
+  transition:
+    border-radius 0.5s ease,
+    transform 0.5s ease;
+}
+
+.canvas-shape--blob {
+  top: 50%;
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 38%;
+  transform: translate(-50%, -50%);
+}
+
+.canvas-tile:hover .canvas-shape--blob {
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.canvas-shape--half {
+  left: 50%;
+  bottom: 0;
+  width: 76%;
+  aspect-ratio: 2;
+  border-radius: 999px 999px 0 0;
+  transform: translateX(-50%);
+}
+
+.canvas-tile:hover .canvas-shape--half {
+  transform: translateX(-50%) translateY(-30%);
+}
+
+.canvas-shape--quarter {
+  left: 0;
+  bottom: 0;
+  height: 78%;
+  aspect-ratio: 1;
+  border-radius: 0 100% 0 0;
+}
+
+.canvas-tile:hover .canvas-shape--quarter {
+  border-radius: 0 40% 0 0;
+}
+
+.canvas-line {
+  background-color: rgb(var(--ink) / var(--line));
+}
+
+.canvas-label {
+  color: rgb(var(--ink) / 0.6);
+}
+
 .merritext {
   font-family: "Merriweather", serif;
 }
