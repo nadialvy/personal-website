@@ -21,7 +21,7 @@ const TRIM = {
   theme: -23.5,
   star: -27,
   figure: -33,
-  meteor: -40,
+  meteor: -27,
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -68,14 +68,17 @@ const PATCHES = {
     v.tone({ ...soft, f: [o.note * 1.5, o.note * 1.5], dur: 0.6, gain: 0.45 });
   },
   meteor: (v) => {
-    v.tone({ f: [400, 150], lp: [700, 260], dur: 0.7, attack: 0.12 });
-    v.noise({
-      filter: "lowpass",
-      freq: 700,
-      dur: 0.6,
-      attack: 0.12,
-      gain: 0.5,
-    });
+    const glints = [2349, 1760, 1480, 1175, 880, 740];
+    glints.forEach((f, i) =>
+      v.tone({
+        f: [f, f],
+        lp: [4200, 1600],
+        dur: 0.07 + i * 0.022,
+        attack: 0.002,
+        gain: 0.95 * 0.72 ** i,
+        delay: 0.055 * i + 0.009 * i * i,
+      }),
+    );
   },
   press: (v) =>
     v.tone({ f: [170, 130], lp: [900, 500], dur: 0.05, attack: 0.003 }),
