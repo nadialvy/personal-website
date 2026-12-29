@@ -71,6 +71,16 @@ export function createCatalogue({ width, height, pole, step, band, placed }) {
       return u > left - 16 && u < right + 16 && v > top - 16 && v < bottom + 16;
     });
 
+  // stars thin out softly around the captions in both bottom corners
+  const isCaption = (x, y) => {
+    const above = Math.max(0, height - pole - 50 - y);
+    const beside = Math.max(
+      0,
+      Math.min(x + width / 2 - 155, width / 2 - 292 - x),
+    );
+    return Math.hypot(above, beside) < 90 * next() ** 1.5;
+  };
+
   // keep the text readable
   const isText = (x, y) =>
     placed.some(({ label, x: fx, y: fy }) => {
@@ -83,7 +93,7 @@ export function createCatalogue({ width, height, pole, step, band, placed }) {
       const top = -step * i - 17;
       return x > 2 && x < 34 && y > top && y < top + 15;
     }) ||
-    (y > height - pole - 58 && (x < -width / 2 + 190 || x > width / 2 - 330));
+    isCaption(x, y);
 
   for (let i = 0; i < 1750 * area; i++) {
     const [x, y] = spot();
