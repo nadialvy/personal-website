@@ -38,14 +38,6 @@ export const canvasGrid = {
       { x: [-0.5, 0], y: [83, 100], fill: "ink", shape: "half" },
     ],
   },
-  contact: {
-    lines: [
-      { x: 0, y: [0, 100] },
-      { x: 1, y: [0, 100] },
-      { y: 58, x: [-1, 2] },
-    ],
-    tiles: [],
-  },
 };
 
 // [share of margin, share of viewport] per card

@@ -1,63 +1,64 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GridLayer, SectionLine } from "./CanvasGrid";
+import { useEffect, useRef } from "react";
+import { SectionLine } from "./CanvasGrid";
 import SoundToggle from "./SoundToggle";
-import Sticker, { Handles, StickerPatterns } from "./Sticker";
-import { stickers } from "../../constant/stickers";
-import { pickPile } from "../../constant/stickerPiles";
+import socialMediaLinks from "../../constant/socialMediaLink";
 import { sound } from "../../utils/sound";
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const constellations = [
+  ["envelope", "Gmail"],
+  ["quill", "Medium"],
+  ["plane", "CV"],
+  ["cat", "GitHub"],
+  ["bridge", "LinkedIn"],
+  ["camera", "Instagram"],
+];
 
-const measure = () =>
-  pickPile(document.documentElement.clientWidth, window.innerHeight);
+const magnitudes = [8, 6, 4, 3, 2, 1];
+
+const hrefOf = (name) => socialMediaLinks.find(({ alt }) => alt === name).href;
+
+function Constellation({ figure, href, children, ...props }) {
+  const isMail = href.startsWith("mailto:");
+  return (
+    <a
+      href={href}
+      target={isMail ? undefined : "_blank"}
+      rel={isMail ? undefined : "noopener noreferrer"}
+      draggable={false}
+      data-figure={figure}
+      onClick={() => sound.play("open")}
+      className="sky__link"
+      {...props}
+    >
+      <span className="sky__hit" />
+      <span className="sky__frame">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      {children}
+    </a>
+  );
+}
 
 export default function Footer() {
   const rootRef = useRef(null);
-  const pileRef = useRef(null);
-  const [{ layout, scale, footerHeight }, setPile] = useState(measure);
-  const isStill = reducedMotion.matches;
-  const shown = layout.minWidth
-    ? stickers
-    : stickers.filter(({ extra }) => !extra);
-
-  useLayoutEffect(() => {
-    let width = window.innerWidth;
-    const onResize = () => {
-      // phone toolbars only change the height
-      if (window.innerWidth === width && width < 1024) return;
-      width = window.innerWidth;
-      setPile(measure());
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
   useEffect(() => {
-    if (reducedMotion.matches) return;
     let active = true;
     let destroy;
-
     const load = async () => {
-      const [{ default: Matter }, { createPile }] = await Promise.all([
-        import("matter-js"),
-        import("./stickerPhysics"),
-      ]);
+      const { default: prepareSky } = await import("./sky/createSky");
       if (!active) return;
-      destroy = createPile(Matter, {
-        root: rootRef.current,
-        pile: pileRef.current,
-        layout,
-        stickers: layout.minWidth
-          ? stickers
-          : stickers.filter(({ extra }) => !extra),
-        onHit: (hit) => sound.play("hit", hit),
-      });
+      const start = await prepareSky(rootRef.current);
+      if (active) destroy = start();
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        // without physics the pile just stays where it landed
+        // without the chart the links stay as a plain list
         load().catch(() => {});
       },
       { rootMargin: "200% 0px" },
@@ -69,43 +70,59 @@ export default function Footer() {
       observer.disconnect();
       destroy?.();
     };
-  }, [layout]);
+  }, []);
 
   return (
     <div className="relative w-full">
-      <SectionLine label="04 contact" />
-      <GridLayer name="contact" />
-      <footer
-        ref={rootRef}
-        className="footer"
-        style={{ minHeight: `max(100svh, ${footerHeight}px)` }}
-      >
-        <h2
-          className="footer__title"
-          data-cursor={isStill ? undefined : "poke me"}
-        >
-          SAY HI!
-          <Handles />
-        </h2>
+      <footer ref={rootRef} className="sky" aria-label="Contact">
+        <canvas data-sky="stars" aria-hidden="true" />
+        <canvas data-sky="chart" aria-hidden="true" />
+        <h2 className="sky__title">say hi</h2>
+        <span
+          data-sky="pole"
+          data-cursor="hold still"
+          className="sky__pole"
+          aria-hidden="true"
+        />
+        <nav data-sky="links" aria-label="Contact links">
+          {constellations.map(([figure, name]) => (
+            <Constellation
+              key={figure}
+              figure={figure}
+              href={hrefOf(name)}
+              data-cursor="open"
+            >
+              <span className="sky__name">
+                {name}
+                <small aria-hidden="true" />
+              </span>
+            </Constellation>
+          ))}
+          <Constellation
+            figure="hi"
+            href={hrefOf("Gmail")}
+            data-cursor="hi"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </nav>
+        <div data-sky="legend" className="sky__legend" aria-hidden="true">
+          {magnitudes.map((size, i) => (
+            <span key={size}>
+              <i style={{ width: size, height: size }} />
+              {i + 1}
+            </span>
+          ))}
+          <span>mag</span>
+        </div>
+        <p data-sky="note" className="sky__note">
+          Constellations not found in any catalogue.
+        </p>
         <div className="lg:hidden absolute top-1 right-1">
           <SoundToggle />
         </div>
-        <StickerPatterns />
-        <div
-          ref={pileRef}
-          className="footer__pile"
-          style={{ width: layout.width, transform: `scale(${scale})` }}
-        >
-          {shown.map((sticker, i) => (
-            <Sticker
-              key={stickers.indexOf(sticker)}
-              sticker={sticker}
-              rest={layout.rest[i]}
-              isStill={isStill}
-            />
-          ))}
-        </div>
       </footer>
+      <SectionLine label="04 contact" />
     </div>
   );
 }

@@ -275,112 +275,232 @@ body::-webkit-scrollbar {
   will-change: transform;
 }
 
-/* footer: a pile of stickers, drawn in its own units and scaled to fit */
-.footer {
+/* footer: a star chart, or a plain list of links without it */
+.sky {
+  --lead: 260px;
+  --chart: clamp(640px, 100svh, 1125px);
   position: relative;
   left: 50%;
   width: 100vw;
+  height: calc(var(--lead) + var(--chart));
   margin-left: -50vw;
   overflow: clip;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.footer__title {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 5vw 3vw;
-  font-family: "Roboto Mono", monospace;
-  font-weight: 700;
-  font-size: 20vw;
-  line-height: 0.74;
-  white-space: nowrap;
-  -webkit-text-stroke: 0.045em currentColor;
-}
-
-@media (min-width: 600px) {
-  .footer__title {
-    padding: 2.2vw 1.6vw;
-    font-size: 21.4vw;
+@media (min-width: 1360px) {
+  .sky {
+    --lead: 280px;
+    --chart: clamp(640px, 100svh, 1175px);
   }
 }
 
-.footer__pile {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 0;
-  transform-origin: 0 0;
+@media (min-width: 1700px) {
+  .sky {
+    --lead: 300px;
+    --chart: clamp(640px, 100svh, 1300px);
+  }
 }
 
-/* only the drawn shape reacts, not its bounding box */
-.sticker {
+@media (max-width: 1023px) {
+  .sky {
+    --lead: 150px;
+    --chart: calc(clamp(1058px, 330.77vw, 2257px) + 56px);
+  }
+}
+
+body.dark .sky {
+  background: linear-gradient(rgb(var(--paper)), #0c0c0f 50%);
+}
+
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sky:not(.is-charted) {
+  display: grid;
+  place-content: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.sky:not(.is-charted) nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 40px;
+}
+
+.sky:not(.is-charted)
+  :is(
+    canvas,
+    small,
+    .sky__pole,
+    .sky__hit,
+    .sky__frame,
+    .sky__legend,
+    .sky__note,
+    [data-figure="hi"]
+  ) {
+  display: none;
+}
+
+.sky:not(.is-charted) .sky__link {
+  padding: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sky__title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.is-charted .sky__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sky__pole {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+}
+
+.is-charted .sky__link {
   position: absolute;
   top: 0;
   left: 0;
-  transform-origin: 0 0;
-  touch-action: pan-y;
-  pointer-events: none;
   outline: none;
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.sticker path {
-  pointer-events: visiblePainted;
-}
-
-.sticker__box {
+.is-charted .sky__hit {
   position: absolute;
-  inset: 0;
-  border: 2px solid rgb(var(--ink));
-  pointer-events: none;
+  pointer-events: auto;
 }
 
-.sticker__box i {
+.is-charted .sky__name {
   position: absolute;
-  width: 12px;
-  height: 12px;
-  background-color: #facc15;
-  border: 2px solid rgb(var(--ink));
+  margin: -10px -12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0.7;
+  pointer-events: auto;
+  transition: opacity 1.6s ease;
 }
 
-.sticker__box i:nth-child(odd) {
-  left: -7px;
-}
-.sticker__box i:nth-child(even) {
-  right: -7px;
-}
-.sticker__box i:nth-child(-n + 2) {
-  top: -7px;
-}
-.sticker__box i:nth-child(n + 3) {
-  bottom: -7px;
+.sky__name small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transition: opacity 1.6s ease;
 }
 
-.sticker .sticker__box {
-  inset: -8px;
+.is-awake .sky__name {
+  opacity: 1;
+  transition-duration: 0.35s;
+}
+
+.is-awake .sky__name small {
+  opacity: 0.7;
+  transition-duration: 0.5s;
+  transition-delay: 0.35s;
+}
+
+.sky__frame {
+  position: absolute;
+  border: 1.5px solid rgb(var(--ink));
   opacity: 0;
 }
 
-.sticker:hover .sticker__box,
-.sticker:focus-visible .sticker__box,
-.sticker.is-held .sticker__box {
+.sky__link:focus-visible .sky__frame {
   opacity: 1;
 }
 
-.sticker:focus-visible .sticker__box {
-  border-width: 4px;
+.sky__frame i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background-color: #facc15;
+  border: 1.5px solid rgb(var(--ink));
 }
 
-.sticker:focus-visible,
-.sticker.is-held {
-  z-index: 1;
+.sky__frame i:nth-child(odd) {
+  left: -5px;
+}
+.sky__frame i:nth-child(even) {
+  right: -5px;
+}
+.sky__frame i:nth-child(-n + 2) {
+  top: -5px;
+}
+.sky__frame i:nth-child(n + 3) {
+  bottom: -5px;
+}
+
+.sky__legend,
+.greetings .sky__note {
+  position: absolute;
+  bottom: 20px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: rgb(var(--ink) / 0.62);
+}
+
+.sky__legend {
+  left: 24px;
+  display: flex;
+  align-items: end;
+  gap: 11px;
+}
+
+.sky__legend span {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.sky__legend i {
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.sky__note {
+  right: 24px;
+}
+
+@media (max-width: 1023px) {
+  .sky__legend {
+    left: 16px;
+    gap: 8px;
+  }
+  .sky__note {
+    right: 16px;
+    max-width: 150px;
+    text-align: right;
+  }
 }
 
 .cursor-outline {
-  box-shadow: 0 0 0 1.5px #000;
+  box-shadow: 0 0 0 1px #000;
 }
 
 /* social wheel: positioned in CSS, GSAP only rotates the parent */

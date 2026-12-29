@@ -83,9 +83,9 @@ export default function Cursor({ ref, held = false }) {
         ? "hidden"
         : "";
       label.textContent = el?.closest("[data-cursor]")?.dataset.cursor ?? "you";
-      const onSticker = Boolean(el?.closest(".sticker"));
+      const isOnSky = Boolean(el?.closest(".sky"));
       [cursor, label].forEach((part) =>
-        part.classList.toggle("cursor-outline", onSticker),
+        part.classList.toggle("cursor-outline", isOnSky),
       );
       if (el?.closest(".cursor-target")) {
         scaleAnim.timeScale(1).play();
