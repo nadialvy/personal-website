@@ -1,5 +1,7 @@
 const SWEEP = 1.2;
 const MAX_VOICES = 8;
+const SKY_EVENTS = ["star", "figure", "meteor"];
+const MAX_SKY_VOICES = 4;
 const GAP = {
   hit: 0.035,
   grab: 0.06,
@@ -7,16 +9,21 @@ const GAP = {
   card: 0.12,
   open: 0.12,
   press: 0.04,
+  star: 0.13,
+  figure: 0.5,
 };
 // loudness trims in dB
 const TRIM = {
+  hit: -14.9,
   grab: -15.0,
   press: -18.3,
   release: -16.1,
   card: -16.8,
   open: -17.8,
-  hit: -14.9,
   theme: -23.5,
+  star: -27,
+  figure: -33,
+  meteor: -40,
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -48,6 +55,28 @@ const PATCHES = {
       dur: 0.2,
       attack: 0.006,
       delay: 0.09,
+    });
+  },
+  star: (v, o) =>
+    v.tone({
+      f: [o.note, o.note],
+      lp: [620, 260],
+      dur: 0.3,
+      attack: 0.009,
+    }),
+  figure: (v, o) => {
+    const soft = { lp: [560, 240], attack: 0.03 };
+    v.tone({ ...soft, f: [o.note, o.note], dur: 0.8 });
+    v.tone({ ...soft, f: [o.note * 1.5, o.note * 1.5], dur: 0.6, gain: 0.45 });
+  },
+  meteor: (v) => {
+    v.tone({ f: [400, 150], lp: [700, 260], dur: 0.7, attack: 0.12 });
+    v.noise({
+      filter: "lowpass",
+      freq: 700,
+      dur: 0.6,
+      attack: 0.12,
+      gain: 0.5,
     });
   },
   hit: (v, o) => {
@@ -101,6 +130,7 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
   const noise = noiseBuffer(ctx);
   const last = {};
   let voices = [];
+  let skyVoices = [];
 
   const trim = (event) => 10 ** (TRIM[event] / 20);
 
@@ -171,16 +201,28 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
 
   const play = (event, o = {}) => {
     const at = ctx.currentTime;
+    const isSky = SKY_EVENTS.includes(event);
+    skyVoices = skyVoices.filter(({ end }) => end > at);
+    if (isSky && skyVoices.length >= MAX_SKY_VOICES) return false;
     if (!admit(event, at)) return false;
     const impact = clamp(o.impact ?? 1);
     const level = event === "hit" ? lerp(0.12, 1, impact ** 1.4) : 1;
     const bus = new GainNode(ctx, { gain: trim(event) * level });
     bus.connect(master);
-    const pitch = 2 ** ((Math.random() - 0.5) * 0.09);
+    // sky notes stay in tune with each other
+    const pitch = isSky ? 1 : 2 ** ((Math.random() - 0.5) * 0.09);
     const v = voice(bus, at, pitch);
-    PATCHES[event](v, { size: clamp(o.size ?? 0.5) });
+    PATCHES[event](v, o);
     voices.push(v.end());
+    if (isSky) skyVoices.push({ bus, end: v.end() });
     return true;
+  };
+
+  const hush = () => {
+    skyVoices.forEach(({ bus }) =>
+      bus.gain.setTargetAtTime(0, ctx.currentTime, 0.04),
+    );
+    skyVoices = [];
   };
 
   // progress runs 0..1 with the oval; direction flips on reverse
@@ -268,6 +310,7 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
 
   return {
     play,
+    hush,
     sweep,
     setVolume: (v) => master.gain.setTargetAtTime(v, ctx.currentTime, 0.015),
   };

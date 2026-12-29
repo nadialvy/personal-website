@@ -85,6 +85,7 @@ export const sound = {
     sweeping = engine.sweep(options);
     return sweeping;
   },
+  hush: () => engine?.hush(),
   toggle: () => setMuted(!muted),
 };
 
