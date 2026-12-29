@@ -15,7 +15,7 @@ export default function Cursor({ ref, held = false }) {
       takeOver: (from) => controls.current?.takeOver(from) ?? false,
       hurry: () => controls.current?.hurry(),
     }),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -83,6 +83,10 @@ export default function Cursor({ ref, held = false }) {
         ? "hidden"
         : "";
       label.textContent = el?.closest("[data-cursor]")?.dataset.cursor ?? "you";
+      const onSticker = Boolean(el?.closest(".sticker"));
+      [cursor, label].forEach((part) =>
+        part.classList.toggle("cursor-outline", onSticker),
+      );
       if (el?.closest(".cursor-target")) {
         scaleAnim.timeScale(1).play();
       } else {
@@ -94,7 +98,7 @@ export default function Cursor({ ref, held = false }) {
       applyTarget(
         document
           .elementsFromPoint(mouse.x, mouse.y)
-          .find((el) => !el.closest("[data-intro]"))
+          .find((el) => !el.closest("[data-intro]")),
       );
 
     const glideTo = (point, vars) => {
@@ -109,7 +113,7 @@ export default function Cursor({ ref, held = false }) {
         onUpdate: () =>
           place(
             from.x + (aim.x - from.x) * path.t,
-            from.y + (aim.y - from.y) * path.t
+            from.y + (aim.y - from.y) * path.t,
           ),
         onComplete: () => {
           mode = "free";
@@ -141,6 +145,13 @@ export default function Cursor({ ref, held = false }) {
       applyTarget(e.target);
     };
 
+    // a click can change the label under the mouse
+    const refreshLabel = (e) => {
+      const el = e.target.closest?.("[data-cursor]");
+      if (!el) return;
+      requestAnimationFrame(() => mode === "free" && applyTarget(el));
+    };
+
     controls.current = {
       release: () => {
         if (mode === "held") mode = "free";
@@ -163,10 +174,12 @@ export default function Cursor({ ref, held = false }) {
 
     window.addEventListener("mousemove", trackMouse);
     document.addEventListener("mouseover", updateTarget);
+    document.addEventListener("click", refreshLabel);
 
     return () => {
       window.removeEventListener("mousemove", trackMouse);
       document.removeEventListener("mouseover", updateTarget);
+      document.removeEventListener("click", refreshLabel);
       controls.current = null;
       scaleAnim.kill();
       glideTween?.kill();
