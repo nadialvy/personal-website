@@ -2,10 +2,14 @@ import { useSyncExternalStore } from "react";
 
 const KEY = "sound-muted";
 const VOLUME = 0.7;
+// these belong to an exact moment, so they never wait for the audio to start
+const IN_SYNC = ["lock", "land", "string", "ring", "meteor"];
+const SILENCE =
+  "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 const SILENT = { steer: () => true, stop: () => {} };
 
 const listeners = new Set();
-let muted = true;
+let muted = false;
 let ctx = null;
 let engine = null;
 let code = null;
@@ -13,7 +17,7 @@ let askedAt = -Infinity;
 let sweeping = SILENT;
 
 try {
-  muted = window.localStorage.getItem(KEY) !== "false";
+  muted = window.localStorage.getItem(KEY) === "true";
 } catch {}
 
 const loadCode = () => {
@@ -23,19 +27,40 @@ const loadCode = () => {
   return code;
 };
 
-// browsers only allow audio after a click, tap or key press
-const unlock = async () => {
-  if (muted || document.hidden || !window.AudioContext) return;
-  if (!ctx && navigator.userActivation?.isActive === false) return;
+const start = async () => {
   try {
     ctx ??= new window.AudioContext({ latencyHint: "interactive" });
-    askedAt = performance.now();
     if (ctx.state !== "running") ctx.resume().catch(() => {});
     if (engine) return;
     const loaded = await loadCode();
     if (loaded) engine ??= loaded.createEngine(ctx, { volume: VOLUME });
   } catch {}
 };
+
+const canStart = () => !muted && !document.hidden && window.AudioContext;
+
+// browsers only allow audio after a click, tap or key press
+const unlock = async () => {
+  if (!canStart()) return;
+  if (!ctx && navigator.userActivation?.isActive === false) return;
+  askedAt = performance.now();
+  await start();
+};
+
+// asking with a silent clip keeps the console clean when the answer is no
+const wake = async () => {
+  if (!canStart() || ctx) return true;
+  try {
+    await new Audio(SILENCE).play();
+  } catch {
+    return false;
+  }
+  if (canStart()) start();
+  return true;
+};
+
+const isLive = () =>
+  engine && !muted && !document.hidden && ctx.state === "running";
 
 const ready = () =>
   engine &&
@@ -68,6 +93,7 @@ const setMuted = async (next) => {
 
   if (next) {
     sweeping.stop();
+    engine?.silence();
     engine?.setVolume(0);
     setTimeout(() => muted && ctx?.suspend().catch(() => {}), 120);
     return;
@@ -79,12 +105,16 @@ const setMuted = async (next) => {
 
 export const sound = {
   play(event, options) {
-    if (!ready()) return SILENT;
+    if (!(IN_SYNC.includes(event) ? isLive() : ready())) return SILENT;
     if (event !== "theme") return engine.play(event, options);
     sweeping.stop();
     sweeping = engine.sweep(options);
     return sweeping;
   },
+  move: (name, value) => {
+    if (isLive()) engine.move(name, value);
+  },
+  wake,
   hush: () => engine?.hush(),
   toggle: () => setMuted(!muted),
 };

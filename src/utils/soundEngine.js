@@ -1,6 +1,8 @@
+import { MOTIONS } from "./motionSounds";
+
 const SWEEP = 1.2;
 const MAX_VOICES = 8;
-const SKY_EVENTS = ["star", "figure", "meteor"];
+const SKY_EVENTS = ["star", "figure", "meteor", "string", "ring"];
 const MAX_SKY_VOICES = 4;
 const GAP = {
   grab: 0.06,
@@ -10,6 +12,8 @@ const GAP = {
   press: 0.04,
   star: 0.13,
   figure: 0.5,
+  string: 0.07,
+  ring: 0.8,
 };
 // loudness trims in dB
 const TRIM = {
@@ -22,6 +26,13 @@ const TRIM = {
   star: -27,
   figure: -33,
   meteor: -27,
+  string: -27,
+  ring: -29,
+  lock: -14,
+  land: -18,
+  stretch: -22,
+  bend: -31,
+  trail: -25,
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -79,6 +90,27 @@ const PATCHES = {
         delay: 0.055 * i + 0.009 * i * i,
       }),
     );
+  },
+  string: (v, o) =>
+    v.tone({
+      f: [o.note * 1.012, o.note],
+      lp: [820, 240],
+      dur: 0.34,
+      attack: 0.005,
+    }),
+  ring: (v) => {
+    const soft = { lp: [640, 220], attack: 0.018 };
+    v.tone({ ...soft, f: [146.8, 146.8], dur: 1.1 });
+    v.tone({ ...soft, f: [220, 220], dur: 0.9, gain: 0.5 });
+    v.tone({ ...soft, f: [73.4, 73.4], dur: 0.8, gain: 0.5 });
+  },
+  lock: (v) => {
+    v.tone({ f: [245, 128], lp: [1500, 500], dur: 0.09, attack: 0.002 });
+    v.noise({ filter: "lowpass", freq: 1500, dur: 0.018, gain: 0.7 });
+  },
+  land: (v) => {
+    v.tone({ f: [150, 62], lp: [800, 240], dur: 0.32, attack: 0.005 });
+    v.noise({ filter: "lowpass", freq: 420, dur: 0.05, gain: 0.7 });
   },
   press: (v) =>
     v.tone({ f: [170, 130], lp: [900, 500], dur: 0.05, attack: 0.003 }),
@@ -209,6 +241,18 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
     skyVoices = [];
   };
 
+  const kit = { ctx, noise, out: master, drive: DRIVE, trim, play };
+  const motions = {};
+  const move = (name, value) => {
+    motions[name] ??= MOTIONS[name](kit);
+    motions[name].move(value);
+  };
+
+  const silence = () => {
+    hush();
+    Object.values(motions).forEach((motion) => motion.cut());
+  };
+
   // progress runs 0..1 with the oval; direction flips on reverse
   const sweep = ({
     to = "dark",
@@ -294,7 +338,9 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
 
   return {
     play,
+    move,
     hush,
+    silence,
     sweep,
     setVolume: (v) => master.gain.setTargetAtTime(v, ctx.currentTime, 0.015),
   };
