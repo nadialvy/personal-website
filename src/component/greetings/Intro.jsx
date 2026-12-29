@@ -1,10 +1,12 @@
 import { createContext, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { closeWave, openWave, revealContent } from "./introWave";
+import { sound } from "../../utils/sound";
 
 export const IntroContext = createContext(true);
 
 const MAX_WAIT = 3000;
+const INVITATION = 4000;
 const HANDLES = [
   "-left-[4px] -top-[4px]",
   "-right-[4px] -top-[4px]",
@@ -25,6 +27,13 @@ const pageLoaded = () =>
     : new Promise((resolve) =>
         window.addEventListener("load", resolve, { once: true })
       );
+
+const pageVisible = () =>
+  document.hidden
+    ? new Promise((resolve) =>
+        document.addEventListener("visibilitychange", resolve, { once: true })
+      )
+    : Promise.resolve();
 
 const measure = (word, target) => {
   const box = target.getBoundingClientRect();
@@ -77,6 +86,8 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
     const timelines = [];
     let content = null;
     let speed = 1;
+    let ignoreUntil = 0;
+    let closeInvitation = null;
 
     const run = (build) => {
       const timeline = gsap.timeline();
@@ -86,7 +97,53 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
       return timeline;
     };
 
-    const skip = () => {
+    // audio needs a gesture, so the visitor starts the drawing
+    const invite = () => {
+      const isTouch = window.matchMedia("(hover: none)").matches;
+      const events = new AbortController();
+      const root = rootRef.current;
+      const pulse = gsap.to(pen.firstElementChild, {
+        scale: 1.5,
+        duration: 0.6,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+      });
+      label.textContent = isTouch ? "tap to start" : "click to start";
+      root.style.cursor = "pointer";
+      gsap.set(pen, { autoAlpha: 1 });
+
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => closeInvitation(), INVITATION);
+        closeInvitation = () => {
+          clearTimeout(timer);
+          events.abort();
+          pulse.kill();
+          gsap.set(pen.firstElementChild, { scale: 1 });
+          root.style.cursor = "";
+          closeInvitation = null;
+          resolve();
+        };
+        const start = () => {
+          ignoreUntil = performance.now() + 450;
+          closeInvitation?.();
+        };
+        const on = (name, listener) =>
+          window.addEventListener(name, listener, { signal: events.signal });
+        on("pointerdown", (e) => e.pointerType === "mouse" && start());
+        on("pointerup", (e) => e.pointerType !== "mouse" && start());
+        on("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          start();
+        });
+      });
+    };
+
+    const skip = (e) => {
+      if (closeInvitation || e.repeat || performance.now() < ignoreUntil) {
+        return;
+      }
       speed = 4;
       timelines.forEach((timeline) => timeline.timeScale(speed));
       content?.timeScale(speed);
@@ -114,11 +171,21 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
         const height = full.height * drag.h;
         gsap.set(frame, { width, height });
         gsap.set(pen, { x: full.x + width, y: full.y + height });
+        sound.move("stretch", (drag.w + drag.h) / 2);
         label.textContent = `${Math.round(drag.percent)}%`;
       };
       gsap.set(word, wordAt);
       gsap.set(frame, { x: full.x, y: full.y });
       draw();
+
+      await pageVisible();
+      const isAudible = await Promise.race([
+        sound.wake(),
+        wait(400).then(() => false),
+      ]);
+      if (cancelled) return;
+      if (!isAudible) await invite();
+      if (cancelled) return;
 
       await run((tl) =>
         tl
@@ -144,6 +211,7 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
             ease: "power2.out",
           })
           .to(drag, { w: 1, h: 1, duration: 0.18, ease: "power2.inOut" })
+          .call(() => sound.play("lock"))
           .to(handles, { scale: 1.6, duration: 0.07, ease: "power2.out" })
           .to(handles, { scale: 1, duration: 0.11, ease: "power2.in" })
           .eventCallback("onUpdate", draw)
@@ -177,6 +245,7 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
           .to(frame, { ...box, ...landed }, 0)
           .to(word, { ...small.word, ...landed }, 0)
           .call(spread, null, 0.5)
+          .call(() => sound.play("land"), null, 0.64)
       );
       if (cancelled) return;
 
@@ -195,6 +264,7 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
 
     return () => {
       cancelled = true;
+      closeInvitation?.();
       timelines.forEach((timeline) => timeline.kill());
       closeWave();
       events.forEach((name) => window.removeEventListener(name, skip));
@@ -234,7 +304,7 @@ export default function Intro({ cursorRef, onReveal, onDone }) {
         <div className="absolute -left-1.5 -top-1.5 w-3 h-3 rounded-full bg-yellow-400" />
         <div
           data-label
-          className="absolute top-2 left-2 px-1.5 py-0.5 bg-yellow-400 text-black text-[11px] leading-tight font-medium font-roboto rounded-sm rounded-tl-none"
+          className="absolute top-2 left-2 px-1.5 py-0.5 whitespace-nowrap bg-yellow-400 text-black text-[11px] leading-tight font-medium font-roboto rounded-sm rounded-tl-none"
         />
       </div>
     </div>
