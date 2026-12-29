@@ -9,6 +9,7 @@ import { createStarRenderer } from "./starRenderer";
 const COLUMN = 448;
 const RING_ROOM = 14;
 const BEND_SPEED = 0.95;
+const RING_CLOSED = 0.97;
 const GREETING = 3.4;
 const LONG_EXPOSURE = 0.95;
 
@@ -357,6 +358,7 @@ function createSky(root, renderer) {
     if (isStill) {
       sky.progress = 1;
     } else {
+      const before = sky.progress;
       // capped, so a fast scroll still shows the lines bending
       const step = (readProgress() - sky.progress) * (1 - Math.exp(-dt * 11));
       sky.progress = clamp(
@@ -364,6 +366,10 @@ function createSky(root, renderer) {
       );
       if (sky.progress > 0.9995) sky.progress = 1;
       if (sky.progress < 0.0005) sky.progress = 0;
+      if (sky.progress !== before) sound.move("bend", sky.progress);
+      if (sky.progress > RING_CLOSED && before <= RING_CLOSED) {
+        sound.play("ring");
+      }
       sky.rotation =
         -(1 - ease(sky.progress)) * 0.42 + Math.sin(clock * 0.024) * 0.032;
     }
@@ -383,6 +389,7 @@ function createSky(root, renderer) {
     trail = isExposing
       ? Math.min(LONG_EXPOSURE, trail + dt * 0.15)
       : Math.max(0, trail - dt * (0.25 + trail * 1.6));
+    if (trail > 0) sound.move("trail", trail);
 
     figures.forEach((figure) => updateFigure(figure, dt, cos, sin));
     const text = smooth(0.8, 1, sky.progress);
