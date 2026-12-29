@@ -2,13 +2,12 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ProjectCard from "./ProjectCard";
-import { GridLayer, SectionLine } from "./CanvasGrid";
+import Footer from "./Footer";
+import { SectionLine } from "./CanvasGrid";
 import useDrawOnScroll from "./useDrawOnScroll";
 import { projectGrid } from "../../constant/canvasGrid";
-import SocialLink from "./SocialLink";
 import { projectList } from "../../constant/projectList";
-import socialMediaLinks from "../../constant/socialMediaLink";
-import SpinningWheel from "../../pages/SpinningWheel";
+import { sound } from "../../utils/sound";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,14 +34,17 @@ function Projects() {
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray(".card");
 
+      let shown = -1;
       const colorActiveCard = ({ progress }) => {
         const reached = Math.floor(
-          progress * timeline.duration() + FULLY_VISIBLE
+          progress * timeline.duration() + FULLY_VISIBLE,
         );
         const active = progress > 0 ? Math.min(reached, cards.length - 1) : -1;
         cards.forEach((card, i) =>
-          card.toggleAttribute("data-active", i === active)
+          card.toggleAttribute("data-active", i === active),
         );
+        if (active !== shown && active >= 0) sound.play("card");
+        shown = active;
       };
 
       // one timeline second = one viewport of scroll = one card
@@ -64,7 +66,7 @@ function Projects() {
 
       ["left", "right"].forEach((side) => {
         const [vertical, horizontal, node] = ["v", "h", "node"].map(
-          (part) => `.grid-${side}-${part}`
+          (part) => `.grid-${side}-${part}`,
         );
         cards.forEach((_, i) => {
           const { x, y } = gridState(side, i);
@@ -89,7 +91,7 @@ function Projects() {
             card,
             { y: i * STEP },
             { y: (i - buried) * STEP, duration: buried },
-            0
+            0,
           )
           .to(card, { scale: 0.89, duration: 2 * FADE }, i + FADE)
           .to(card, { autoAlpha: 0, duration: FADE }, i + 2 * FADE);
@@ -165,35 +167,11 @@ function Projects() {
   );
 }
 
-function Contact() {
-  return (
-    <SpinningWheel>
-      <div className="flex flex-col items-start justify-start p-4 max-lg:px-3 max-lg:py-16 lg:pt-[14vh]">
-        <p className="text-xl font-semibold">What else?</p>
-        <p>
-          Lets collaborate, discuss potential opportunities, or connect with me.
-        </p>
-        <p>You can find me on:</p>
-
-        <div className="flex mt-2 w-full gap-2 flex-wrap justify-start items-start lg:hidden">
-          {socialMediaLinks.map((social) => (
-            <SocialLink key={social.alt} {...social} isLabelShow isMobile />
-          ))}
-        </div>
-      </div>
-    </SpinningWheel>
-  );
-}
-
 export default function ProjectsAndContact() {
   return (
     <>
       <Projects />
-      <div className="relative w-full">
-        <SectionLine label="04 contact" />
-        <GridLayer name="contact" />
-        <Contact />
-      </div>
+      <Footer />
     </>
   );
 }

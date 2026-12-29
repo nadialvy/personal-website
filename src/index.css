@@ -275,6 +275,114 @@ body::-webkit-scrollbar {
   will-change: transform;
 }
 
+/* footer: a pile of stickers, drawn in its own units and scaled to fit */
+.footer {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.footer__title {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5vw 3vw;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 700;
+  font-size: 20vw;
+  line-height: 0.74;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.045em currentColor;
+}
+
+@media (min-width: 600px) {
+  .footer__title {
+    padding: 2.2vw 1.6vw;
+    font-size: 21.4vw;
+  }
+}
+
+.footer__pile {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* only the drawn shape reacts, not its bounding box */
+.sticker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  touch-action: pan-y;
+  pointer-events: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker path {
+  pointer-events: visiblePainted;
+}
+
+.sticker__box {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(var(--ink));
+  pointer-events: none;
+}
+
+.sticker__box i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: #facc15;
+  border: 2px solid rgb(var(--ink));
+}
+
+.sticker__box i:nth-child(odd) {
+  left: -7px;
+}
+.sticker__box i:nth-child(even) {
+  right: -7px;
+}
+.sticker__box i:nth-child(-n + 2) {
+  top: -7px;
+}
+.sticker__box i:nth-child(n + 3) {
+  bottom: -7px;
+}
+
+.sticker .sticker__box {
+  inset: -8px;
+  opacity: 0;
+}
+
+.sticker:hover .sticker__box,
+.sticker:focus-visible .sticker__box,
+.sticker.is-held .sticker__box {
+  opacity: 1;
+}
+
+.sticker:focus-visible .sticker__box {
+  border-width: 4px;
+}
+
+.sticker:focus-visible,
+.sticker.is-held {
+  z-index: 1;
+}
+
+.cursor-outline {
+  box-shadow: 0 0 0 1.5px #000;
+}
+
 /* social wheel: positioned in CSS, GSAP only rotates the parent */
 .wheel {
   --wheel-size: min(800px, 90vw, 110vh);
