@@ -3,7 +3,6 @@ const MAX_VOICES = 8;
 const SKY_EVENTS = ["star", "figure", "meteor"];
 const MAX_SKY_VOICES = 4;
 const GAP = {
-  hit: 0.035,
   grab: 0.06,
   release: 0.06,
   card: 0.12,
@@ -14,7 +13,6 @@ const GAP = {
 };
 // loudness trims in dB
 const TRIM = {
-  hit: -14.9,
   grab: -15.0,
   press: -18.3,
   release: -16.1,
@@ -77,21 +75,6 @@ const PATCHES = {
       dur: 0.6,
       attack: 0.12,
       gain: 0.5,
-    });
-  },
-  hit: (v, o) => {
-    const f = lerp(270, 90, o.size);
-    v.tone({
-      f: [f, f * 0.68],
-      lp: [lerp(1300, 800, o.size), 300],
-      dur: lerp(0.09, 0.22, o.size),
-      attack: 0.003,
-    });
-    v.noise({
-      filter: "lowpass",
-      freq: lerp(1100, 500, o.size),
-      dur: 0.03,
-      gain: 0.7,
     });
   },
   press: (v) =>
@@ -205,9 +188,7 @@ export function createEngine(ctx, { volume = 0.7 } = {}) {
     skyVoices = skyVoices.filter(({ end }) => end > at);
     if (isSky && skyVoices.length >= MAX_SKY_VOICES) return false;
     if (!admit(event, at)) return false;
-    const impact = clamp(o.impact ?? 1);
-    const level = event === "hit" ? lerp(0.12, 1, impact ** 1.4) : 1;
-    const bus = new GainNode(ctx, { gain: trim(event) * level });
+    const bus = new GainNode(ctx, { gain: trim(event) });
     bus.connect(master);
     // sky notes stay in tune with each other
     const pitch = isSky ? 1 : 2 ** ((Math.random() - 0.5) * 0.09);
