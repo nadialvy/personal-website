@@ -1,4 +1,4 @@
-import { figures, random } from "./figures";
+import { figures } from "./figures";
 import {
   TAU,
   YELLOW,
@@ -9,8 +9,6 @@ import {
   starRadius,
   strokeLine,
 } from "./helpers";
-
-const BINS = 14;
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -45,7 +43,7 @@ const drawStar = (c, x, y, r, magnitude, isDark) => {
 };
 
 export default function createFigure(id) {
-  const { stars, edges, strokes, box, loose } = figures[id];
+  const { stars, edges, box, loose } = figures[id];
   const links = stars.map(() => []);
   edges.forEach(([a, b]) => {
     const length = distance(stars[a], stars[b]);
@@ -70,8 +68,6 @@ export default function createFigure(id) {
   let distances = [];
   let end = 1;
   let front = 0;
-  let engraved = 0;
-  let bins = null;
 
   const measureFrom = (first) => {
     const found = stars.map(() => Infinity);
@@ -119,30 +115,18 @@ export default function createFigure(id) {
         (distances[a] + distances[b] + distance(stars[a], stars[b])) / 2,
     );
     end = Math.max(...distances, ...middles) + 30;
-
-    const next = random(4);
-    const from = stars[first];
-    const reach = Math.max(1, ...strokes.map(([p]) => distance(p, from)));
-    bins = Array.from({ length: BINS }, () => new Path2D());
-    strokes.forEach((points) => {
-      const order = (distance(points[0], from) / reach) * 0.85 + next() * 0.15;
-      const bin = bins[Math.floor(clamp(order, 0, 0.999) * BINS)];
-      points.forEach(([x, y], i) => (i ? bin.lineTo(x, y) : bin.moveTo(x, y)));
-    });
   };
 
   figure.wake = (point) => {
     figure.isAwake = true;
     if (figure.glow > 0.05) return;
     front = 0;
-    engraved = 0;
     figure.start(point);
   };
 
   figure.showStill = (glow) => {
-    if (!bins) figure.start();
+    if (!distances.length) figure.start();
     front = end;
-    engraved = 1;
     figure.glow = glow;
   };
 
@@ -156,7 +140,6 @@ export default function createFigure(id) {
     front = Math.min(end, front + (dt * end) / (loose ? 1.5 : 1.05));
     if (distances.some((d) => d >= before && d < front)) onStar();
     if (before < end && front === end) onComplete();
-    if (front > end * 0.3) engraved = Math.min(1, engraved + dt / 1.25);
   };
 
   figure.covers = (x, y) => {
@@ -216,15 +199,6 @@ export default function createFigure(id) {
     c.lineCap = "round";
     c.lineJoin = "round";
 
-    if (glow > 0.004 && engraved > 0) {
-      c.lineWidth = 0.61 / Math.sqrt(scale);
-      bins.forEach((bin, i) => {
-        const v = clamp(engraved * (BINS + 3) - i, 0, 3) / 3;
-        if (!v) return;
-        c.globalAlpha = v * glow * (isDark ? 0.6 : 0.72) * shown;
-        c.stroke(bin);
-      });
-    }
     edges.forEach((edge) => drawEdge(c, edge, shown, isDark));
 
     stars.forEach(([u, v, magnitude], i) => {

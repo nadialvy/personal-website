@@ -18,12 +18,12 @@ const [A2, B2, D3, E3, FS3, A3, B3, D4] = [
   110, 123.5, 146.8, 164.8, 185, 220, 246.9, 293.7,
 ];
 const MOTIFS = {
-  envelope: [D3, A3, FS3, A3],
-  quill: [B3, A3, FS3, E3],
-  plane: [D3, FS3, A3, D4],
-  cat: [B2, D3, E3, D3],
-  bridge: [A2, E3, A3, E3],
-  camera: [FS3, D3, FS3, B3],
+  gmail: [D3, A3, FS3, A3],
+  medium: [B3, A3, FS3, E3],
+  cv: [D3, FS3, A3, D4],
+  github: [B2, D3, E3, D3],
+  linkedin: [A2, E3, A3, E3],
+  instagram: [FS3, D3, FS3, B3],
   hi: [D3, E3, FS3, A3, B3],
 };
 
@@ -126,7 +126,7 @@ function createSky(root, renderer) {
     });
 
     figures.forEach((figure) => {
-      const { at, scale, tilt, label } = plate.figures[figure.id];
+      const { at, scale, tilt = 0, label } = plate.figures[figure.id];
       figure.place({
         x: at[0] * (figure === greeting ? fit : wide * spread),
         y: at[1] * tall,

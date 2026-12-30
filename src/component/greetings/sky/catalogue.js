@@ -114,7 +114,8 @@ export function createCatalogue({ width, height, pole, step, band, placed }) {
   }
   // too faint to see without the light
   for (let i = 0; i < 2600 * area; i++) {
-    stars.push([...spot(), 6.1 + next() * 1.3, next(), HIDDEN]);
+    const [x, y] = spot();
+    if (!isText(x, y)) stars.push([x, y, 6.1 + next() * 1.3, next(), HIDDEN]);
   }
   return stars;
 }

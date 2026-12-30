@@ -5,12 +5,12 @@ import socialMediaLinks from "../../constant/socialMediaLink";
 import { sound } from "../../utils/sound";
 
 const constellations = [
-  ["envelope", "Gmail"],
-  ["quill", "Medium"],
-  ["plane", "CV"],
-  ["cat", "GitHub"],
-  ["bridge", "LinkedIn"],
-  ["camera", "Instagram"],
+  ["gmail", "Gmail"],
+  ["medium", "Medium"],
+  ["cv", "CV"],
+  ["github", "GitHub"],
+  ["linkedin", "LinkedIn"],
+  ["instagram", "Instagram"],
 ];
 
 const magnitudes = [8, 6, 4, 3, 2, 1];
