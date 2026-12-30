@@ -1,6 +1,8 @@
 import { useEffect, useImperativeHandle, useRef } from "react";
 import gsap from "gsap";
 
+const NAME_GAP = 4;
+
 const canHover = () => window.matchMedia("(hover: hover)").matches;
 
 export default function Cursor({ ref, held = false }) {
@@ -38,14 +40,48 @@ export default function Cursor({ ref, held = false }) {
     let glideTween = null;
     const aim = { x: 0, y: 0 };
     const dot = { x: 0, y: 0 };
+    let nameText = null;
+    let labelShift = 0;
 
     const place = (x, y) => {
       dot.x = x;
       dot.y = y;
-      setters.forEach((set) => {
-        set.x(x);
-        set.y(y);
-      });
+      setters.forEach((set) => set.x(x));
+      setters[0].y(y);
+      setters[1].y(y + labelShift);
+    };
+
+    // the shortest way up or down that clears the name of a link
+    const shiftOffName = () => {
+      if (!nameText) return 0;
+      const name = nameText.getBoundingClientRect();
+      const left = dot.x + label.offsetLeft;
+      const top = dot.y + label.offsetTop;
+      const up = top + label.offsetHeight + NAME_GAP - name.top;
+      const down = name.bottom + NAME_GAP - top;
+      const isBeside =
+        left > name.right + NAME_GAP ||
+        left + label.offsetWidth < name.left - NAME_GAP;
+      if (isBeside || up <= 0 || down <= 0) return 0;
+      return up < down ? -up : down;
+    };
+
+    const moveOffName = () => {
+      const wanted = shiftOffName();
+      if (wanted === labelShift) return;
+      const rest = wanted - labelShift;
+      labelShift =
+        Math.abs(rest) < 0.5
+          ? wanted
+          : labelShift + rest * (1 - 0.65 ** gsap.ticker.deltaRatio());
+      setters[1].y(dot.y + labelShift);
+    };
+    gsap.ticker.add(moveOffName);
+
+    const findName = (el) => {
+      const name = el?.closest(".sky__link")?.querySelector(".sky__name");
+      nameText = name ? document.createRange() : null;
+      nameText?.selectNodeContents(name);
     };
 
     const ease = {
@@ -83,6 +119,7 @@ export default function Cursor({ ref, held = false }) {
         ? "hidden"
         : "";
       label.textContent = el?.closest("[data-cursor]")?.dataset.cursor ?? "you";
+      findName(el);
       const isOnSky = Boolean(el?.closest(".sky"));
       [cursor, label].forEach((part) =>
         part.classList.toggle("cursor-outline", isOnSky),
@@ -181,6 +218,7 @@ export default function Cursor({ ref, held = false }) {
       document.removeEventListener("mouseover", updateTarget);
       document.removeEventListener("click", refreshLabel);
       controls.current = null;
+      gsap.ticker.remove(moveOffName);
       scaleAnim.kill();
       glideTween?.kill();
       gsap.killTweensOf([cursor, label, aim]);
